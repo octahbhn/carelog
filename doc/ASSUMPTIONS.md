@@ -56,6 +56,10 @@ Dokumen ini mencatat seluruh asumsi default dan penyesuaian ruang lingkup dari `
    - Digunakan **Recharts** (`[DI LUAR MATERI]`) sebagai library grafik React yang ringan untuk menampilkan grafik garis 1 ukuran per grafik dan grafik capaian tahunan.
 3. **Tailwind CSS v3**
    - Dipasang `tailwindcss@^3` (bersama `postcss` dan `autoprefixer`) agar format `tailwind.config.js` pada `DESIGN-CareLog (1).md` §13 dapat langsung digunakan sesuai materi Bab 4–5 tanpa migrasi sintaks ke Tailwind v4.
+4. **Mekanisme Refresh Token, Logout, dan Tipe DATE PostgreSQL (Fase 1)**
+   - `POST /api/auth/refresh` memverifikasi cookie `refreshToken` (bukan `accessToken`) agar pembaruan sesi tetap berjalan saat `accessToken` kedaluwarsa, sedangkan `POST /api/auth/logout` langsung menghapus kedua cookie agar pengguna tetap bisa keluar kapan saja.
+   - `pg.types.setTypeParser(1082, (val) => val)` dipakai pada `server/src/db/pool.js` agar kolom `DATE` PostgreSQL tidak bergeser 1 hari akibat konversi UTC/WIB (`+07:00`).
+   - Constraint `CHECK` SQL pada tabel `pemeriksaan` menjaga batas aman gabungan seluruh kategori, sedangkan batas rentang per kategori dan larangan kolom milik kategori lain (`null`) ditegakkan secara ketat di `server/src/utils/validasi.js`.
 
 ---
 

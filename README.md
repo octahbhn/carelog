@@ -21,15 +21,15 @@ CareLog menyelesaikan masalah ini melalui alur pencarian profil, validasi kewaja
 
 ## 3. Fitur Utama (MVP Kader)
 
-1. **Autentikasi Kader**: Login dan logout kader dengan rute privat berbasis JWT HTTP-only cookie *(akan dilengkapi pada Fase 2–3)*.
-2. **Beranda Kader**: Ringkasan bulan berjalan (terdaftar, sudah diperiksa, belum diperiksa, rincian 4 kategori) dan tombol utama **Cari Warga** *(akan dilengkapi pada Fase 4)*.
-3. **Cari Warga**: Pencarian global NIK atau nama, filter kategori, hasil berupa kartu, dan tombol **Tambah Warga Baru** bila belum terdaftar *(akan dilengkapi pada Fase 4)*.
-4. **Registrasi Warga Baru**: Input identitas sekali dengan cek duplikasi NIK dan saran kategori otomatis berdasarkan umur *(akan dilengkapi pada Fase 4)*.
-5. **Profil Warga**: Penyamaran NIK dengan tombol **Tampilkan**, umur otomatis, ringkasan terakhir, riwayat pemeriksaan, dan grafik tren sederhana *(akan dilengkapi pada Fase 4–5)*.
-6. **Form Monthly Logbook (Stepper)**: Form bertahap dinamis per kategori (Bayi/Balita, Remaja, Usia Produktif, Lansia) dengan validasi batas kewajaran input, peringatan perubahan besar dari bulan lalu, dan dialog konfirmasi *(akan dilengkapi pada Fase 5)*.
-7. **Logbook Bulanan**: Filter bulan, tahun, dan kategori; tabel warga sudah diperiksa; daftar warga belum hadir; serta grafik capaian 1 tahun kalender *(akan dilengkapi pada Fase 5)*.
+1. **Autentikasi Kader**: Login dan logout kader dengan rute privat berbasis JWT HTTP-only cookie (**backend selesai di Fase 1**, frontend akan dilengkapi).
+2. **Beranda Kader**: Ringkasan bulan berjalan (terdaftar, sudah diperiksa, belum diperiksa, rincian 4 kategori) dan tombol utama **Cari Warga** (**API selesai**, UI akan dilengkapi).
+3. **Cari Warga**: Pencarian global NIK atau nama, filter kategori, paginasi, hasil berupa kartu, dan tombol **Tambah Warga Baru** (**API selesai**, UI akan dilengkapi).
+4. **Registrasi Warga Baru**: Input identitas sekali dengan cek duplikasi NIK (`409`) dan saran kategori otomatis berdasarkan umur (**API selesai**, UI akan dilengkapi).
+5. **Profil Warga**: Penyamaran NIK dengan tombol **Tampilkan**, umur otomatis, ringkasan terakhir, riwayat pemeriksaan, dan grafik tren sederhana (**API selesai**, UI akan dilengkapi).
+6. **Form Monthly Logbook (Stepper)**: Form bertahap dinamis per kategori (Bayi/Balita, Remaja, Usia Produktif, Lansia) dengan validasi batas kewajaran input, peringatan perubahan besar dari bulan lalu, dan dialog konfirmasi (**validasi & API selesai**, UI akan dilengkapi).
+7. **Logbook Bulanan**: Filter bulan, tahun, dan kategori; daftar warga sudah diperiksa; daftar warga belum hadir; serta grafik capaian 1 tahun kalender (**API selesai**, UI akan dilengkapi).
 
-> Rincian backlog lengkap dan pembagian sprint tersedia di [doc/BACKLOG.md](./doc/BACKLOG.md).
+> Rincian backlog lengkap tersedia di [doc/BACKLOG.md](./doc/BACKLOG.md).
 
 ---
 
@@ -48,12 +48,12 @@ CareLog menyelesaikan masalah ini melalui alur pencarian profil, validasi kewaja
 ## 5. Prasyarat Instalasi
 
 - **Node.js** v20+ (diuji pada v26.13.1) dan **npm** v10+ (diuji pada 11.20.0)
-- **PostgreSQL** 15+ *(dibutuhkan mulai Fase 1)*
+- **PostgreSQL** 15+ (diuji pada PostgreSQL 18)
 - **Git**
 
 ---
 
-## 6. Langkah Instalasi dan Menjalankan Aplikasi
+## 6. Langkah Instalasi, Setup Database, dan Menjalankan Aplikasi
 
 1. **Clone repository** dan pindah ke direktori proyek:
    ```bash
@@ -67,8 +67,18 @@ CareLog menyelesaikan masalah ini melalui alur pencarian profil, validasi kewaja
    ```
 3. **Siapkan environment variable:**
    - Salin `client/.env.example` menjadi `client/.env`
-   - Salin `server/.env.example` menjadi `server/.env` dan sesuaikan nilainya
-4. **Siapkan database PostgreSQL:** *(akan dilengkapi pada Fase 1 melalui `server/db/schema.sql` dan `server/db/seed.sql`)*
+   - Salin `server/.env.example` menjadi `server/.env` dan sesuaikan kredensial PostgreSQL serta secret JWT Anda
+4. **Migrasi skema dan isi data demo PostgreSQL:**
+   Pastikan layanan PostgreSQL aktif. Skrip migrasi akan membuat database `carelog` secara otomatis jika belum ada, lalu menjalankan `server/db/schema.sql`:
+   ```bash
+   cd server
+   npm run db:migrate
+   npm run db:seed
+   ```
+   **Akun Kader Demo (hasil `db:seed`):**
+   - Username: `kader.rw03`
+   - Password: `KaderMade2026!`
+   - Data seed mencakup **30 warga fiktif** (NIK rekaan berawalan `3578`), riwayat pemeriksaan 6 bulan terakhir, beberapa warga yang sengaja belum diperiksa bulan berjalan (untuk demo daftar belum hadir), serta kasus demo peringatan perubahan berat badan (`Dwi Prasetyo`, NIK `3578031204880015`).
 5. **Jalankan server dan client di terminal terpisah:**
    - Terminal 1 (Backend — port `5000`):
      ```bash
@@ -80,7 +90,7 @@ CareLog menyelesaikan masalah ini melalui alur pencarian profil, validasi kewaja
      cd client
      npm run dev
      ```
-6. Buka browser ke `http://localhost:5173` (frontend) dan `http://localhost:5000/api/health` (backend).
+6. Buka `http://localhost:5000/api/health` untuk memeriksa backend dan `http://localhost:5173` untuk frontend. Pengujian API manual dapat dijalankan lewat [server/requests.http](./server/requests.http).
 
 ---
 
@@ -90,8 +100,16 @@ CareLog menyelesaikan masalah ini melalui alur pencarian profil, validasi kewaja
 care_log/
 ├── doc/                      (PRD, DESIGN-CareLog, figma/, research/, BACKLOG.md, ASSUMPTIONS.md)
 ├── server/
-│   ├── src/{config,db,middleware,routes,controllers}/
-│   ├── db/                   (schema.sql, seed.sql — akan dilengkapi di Fase 1)
+│   ├── src/
+│   │   ├── config/           (env.js)
+│   │   ├── db/               (pool.js)
+│   │   ├── middleware/       (verifyToken.js, errorHandler.js)
+│   │   ├── utils/            (validasi.js, umur.js)
+│   │   ├── controllers/      (auth, warga, pemeriksaan, dashboard, logbook)
+│   │   ├── routes/           (auth, warga, pemeriksaan, dashboard, logbook)
+│   │   └── index.js
+│   ├── db/                   (schema.sql, migrate.js, seed.js)
+│   ├── requests.http
 │   ├── .env.example
 │   └── package.json
 ├── client/
@@ -137,37 +155,116 @@ JWT_ACCESS_SECRET=ganti-dengan-secret-access-token
 JWT_REFRESH_SECRET=ganti-dengan-secret-refresh-token
 NODE_ENV=development
 ```
+> Backend juga mendukung variabel terpisah `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, dan `JWT_SECRET`.
 
 ---
 
-## 9. Endpoint API
+## 9. Endpoint API (Prefix `/api`)
 
-Status saat ini (Fase 0):
-- `GET /` — Health check dasar (`{ "message": "hello" }`)
-- `GET /api/health` — Status server (`{ "status": "ok", "message": "hello" }`)
+Seluruh endpoint privat dilindungi middleware `verifyToken` melalui HTTP-only cookie (`accessToken`).
 
-Endpoint autentikasi, warga, pemeriksaan, dan logbook **akan dilengkapi** pada Fase 2.
+| Method | Endpoint | Auth | Fungsi |
+|---|---|---|---|
+| `GET` | `/api/health` | Publik | Cek status server |
+| `POST` | `/api/auth/login` | Publik | Verifikasi akun kader, set cookie HTTP-only (`accessToken` + `refreshToken`) |
+| `POST` | `/api/auth/me` | `verifyToken` | Ambil profil kader aktif dari cookie |
+| `POST` | `/api/auth/refresh` | Cookie `refreshToken` | Terbitkan ulang cookie `accessToken` |
+| `POST` | `/api/auth/logout` | Cookie | Hapus cookie sesi |
+| `GET` | `/api/warga?q=&kategori=&page=&limit=` | `verifyToken` | Cari warga berdasarkan prefix NIK atau nama (`ILIKE`), terpaginasi |
+| `GET` | `/api/warga/:id` | `verifyToken` | Profil warga, umur otomatis, pemeriksaan terakhir, & status bulan ini |
+| `POST` | `/api/warga` | `verifyToken` | Registrasi warga baru (`409` bila NIK sudah ada) |
+| `GET` | `/api/warga/:id/pemeriksaan` | `verifyToken` | Riwayat pemeriksaan warga urut terbaru dulu |
+| `POST` | `/api/pemeriksaan` | `verifyToken` | Simpan pemeriksaan bulanan (`409` bila bulan sama sudah ada, `422` bila di luar rentang/kolom kategori lain) |
+| `PUT` | `/api/pemeriksaan/:id` | `verifyToken` | Perbarui data pemeriksaan |
+| `GET` | `/api/dashboard/ringkasan?bulan=&tahun=` | `verifyToken` | Total warga terdaftar, sudah/belum diperiksa, & rincian per 4 kategori |
+| `GET` | `/api/logbook?bulan=&tahun=&kategori=` | `verifyToken` | Daftar warga sudah diperiksa + daftar warga belum hadir |
+| `GET` | `/api/logbook/tahunan?tahun=&kategori=` | `verifyToken` | Rekap jumlah pemeriksaan per bulan dalam 1 tahun kalender |
 
 ---
 
 ## 10. Cara Penggunaan dan Contoh Request/Response
 
-**Contoh Health Check (Fase 0):**
-
+### Login Kader
 Request:
 ```http
-GET http://localhost:5000/api/health
-```
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
 
-Response (`200 OK`):
-```json
 {
-  "status": "ok",
-  "message": "hello"
+  "username": "kader.rw03",
+  "password": "KaderMade2026!"
 }
 ```
 
-Contoh request/response alur login, pencarian warga, registrasi, dan pencatatan pemeriksaan **akan dilengkapi** pada Fase 2–5.
+Response (`200 OK`, disertai `Set-Cookie` HTTP-only `accessToken` dan `refreshToken`):
+```json
+{
+  "message": "Berhasil masuk.",
+  "user": {
+    "id": 1,
+    "username": "kader.rw03",
+    "nama": "Lilis Suryani",
+    "role": "kader",
+    "posyandu": "Posyandu RW 03 Kel. Made"
+  }
+}
+```
+
+### Simpan Pemeriksaan Baru
+Request:
+```http
+POST http://localhost:5000/api/pemeriksaan
+Content-Type: application/json
+
+{
+  "warga_id": 7,
+  "periode_bulan": 12,
+  "periode_tahun": 2026,
+  "tanggal_periksa": "2026-12-04",
+  "bb": 12.6,
+  "tb": 92.5,
+  "lingkar_kepala": 48.2,
+  "lila": 16.4,
+  "imunisasi_diberikan": true,
+  "jenis_imunisasi": "DPT Lanjutan"
+}
+```
+
+Response (`201 Created`):
+```json
+{
+  "message": "Data pemeriksaan berhasil disimpan.",
+  "data": {
+    "id": 172,
+    "warga_id": 7,
+    "periode_bulan": 12,
+    "periode_tahun": 2026,
+    "tanggal_periksa": "2026-12-04",
+    "bb": 12.6,
+    "tb": 92.5,
+    "lingkar_kepala": 48.2,
+    "lila": 16.4,
+    "lingkar_pinggang": null,
+    "sistolik": null,
+    "diastolik": null,
+    "imunisasi_diberikan": true,
+    "jenis_imunisasi": "DPT Lanjutan",
+    "catatan": null,
+    "kader_id": 1
+  },
+  "warnings": []
+}
+```
+
+### Contoh Error Validasi (`422 Unprocessable Entity`)
+```json
+{
+  "message": "Data pemeriksaan belum valid. Periksa kembali isian Anda.",
+  "errors": {
+    "bb": "Berat Badan harus berada pada rentang wajar 2–25 kg."
+  }
+}
+```
 
 ---
 
