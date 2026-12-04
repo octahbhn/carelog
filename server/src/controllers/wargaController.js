@@ -55,8 +55,8 @@ function formatWargaRow(row) {
     nama_wali: row.nama_wali,
     created_by: row.created_by !== null ? Number(row.created_by) : null,
     created_at: row.created_at,
-    ...(row.sudah_periksa_bulan_ini !== undefined
-      ? { sudah_periksa_bulan_ini: Boolean(row.sudah_periksa_bulan_ini) }
+    ...(row.sudah_diperiksa_bulan_ini !== undefined
+      ? { sudah_diperiksa_bulan_ini: Boolean(row.sudah_diperiksa_bulan_ini) }
       : {}),
   };
 }
@@ -128,7 +128,7 @@ export async function listWarga(req, res, next) {
                 WHERE p.warga_id = w.id
                   AND p.periode_bulan = ${bulanParam}
                   AND p.periode_tahun = ${tahunParam}
-              ) AS sudah_periksa_bulan_ini
+              ) AS sudah_diperiksa_bulan_ini
        FROM warga w
        ${whereClause}
        ORDER BY w.nama ASC, w.id ASC
@@ -190,6 +190,7 @@ export async function getWargaById(req, res, next) {
     return res.json({
       warga: {
         ...formatWargaRow(wargaRes.rows[0]),
+        sudah_diperiksa_bulan_ini: monthRes.rowCount > 0,
         pemeriksaan_terakhir: formatPemeriksaanRow(lastRes.rows[0]),
         pemeriksaan_bulan_ini: formatPemeriksaanRow(monthRes.rows[0]),
       },
@@ -206,11 +207,15 @@ export async function createWarga(req, res, next) {
       throw new AppError(422, 'Data pendaftaran warga belum valid.', errors);
     }
 
-    const existing = await query('SELECT id FROM warga WHERE nik = $1', [data.nik]);
+    const existing = await query('SELECT id, nama FROM warga WHERE nik = $1', [data.nik]);
     if (existing.rowCount > 0) {
-      throw new AppError(409, 'NIK sudah terdaftar pada sistem.', {
-        nik: 'NIK ini sudah dimiliki warga lain.',
-      });
+      const pemilik = existing.rows[0];
+      throw new AppError(
+        409,
+        `NIK ini sudah terdaftar atas nama ${pemilik.nama}.`,
+        { nik: `NIK ini sudah terdaftar atas nama ${pemilik.nama}.` },
+        { existingWarga: { id: Number(pemilik.id), nama: pemilik.nama } }
+      );
     }
 
     const insertRes = await query(

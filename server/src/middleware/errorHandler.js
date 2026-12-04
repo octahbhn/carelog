@@ -4,10 +4,11 @@ import { env } from '../config/env.js';
  * Kelas error terstruktur agar controller dapat melempar error HTTP + detail per field.
  */
 export class AppError extends Error {
-  constructor(statusCode, message, errors = undefined) {
+  constructor(statusCode, message, errors = undefined, extra = undefined) {
     super(message);
     this.statusCode = statusCode;
     this.errors = errors;
+    this.extra = extra;
   }
 }
 
@@ -25,6 +26,9 @@ export function errorHandler(err, req, res, next) {
     const body = { message: err.message };
     if (err.errors && Object.keys(err.errors).length > 0) {
       body.errors = err.errors;
+    }
+    if (err.extra && typeof err.extra === 'object') {
+      Object.assign(body, err.extra);
     }
     return res.status(err.statusCode).json(body);
   }
