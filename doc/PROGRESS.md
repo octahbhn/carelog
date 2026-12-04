@@ -24,7 +24,7 @@
 ---
 
 ## 3. Yang Belum Selesai
-- Verifikasi visual & tangkapan layar pada viewport `1280 px` (Dashboard, Cari Warga aktif, Logbook aktif) melalui `browser` agent.
+- Verifikasi visual & tangkapan layar pada viewport `1280 px` (Dashboard, Cari Warga aktif, Logbook aktif) melalui `browser` agent tertunda karena Chrome remote debugging belum aktif (`DevToolsActivePort` tidak ditemukan di `C:\Users\LENOVO\AppData\Local\Google\Chrome\User Data\DevToolsActivePort`).
 - **Fase 3–6:** Halaman Cari Warga penuh, Registrasi Warga Baru, Profil Warga, Stepper Pemeriksaan Dinamis, Logbook Bulanan, dan Uji Akhir.
 
 ---
