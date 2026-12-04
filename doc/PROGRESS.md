@@ -6,21 +6,20 @@
 
 ## 1. Fase dan Tugas yang Sedang Dikerjakan
 - **Fase saat ini:** Fase 2 — Fondasi Frontend (`feat/fase-2-frontend-foundation`).
-- **Tugas selesai baru saja:** Task 2 — Axios instance + interceptor 401 (`services/api.js`), Redux store (`app/store.js`), dan `authSlice.js`.
+- **Tugas selesai baru saja:** Task 3 — 13 komponen UI dasar di `client/src/components/ui/` sesuai `DESIGN-CareLog.md` §6 dan referensi Figma.
 
 ---
 
 ## 2. Yang Sudah Selesai dan Sudah Diuji
 - **Fase 0 — Setup & Perencanaan:** selesai & teruji.
 - **Fase 1 — Database PostgreSQL & Backend Express:** selesai & teruji (`26/26` skenario API lulus di port `5000`).
-- **Fase 2 — Task 1:** branch `feat/fase-2-frontend-foundation`, aset logo Figma (`logo-big.png`, `logo-sm.png`), dan `client/.env` lokal.
-- **Fase 2 — Task 2:** `client/src/services/api.js` (refresh 401 tunggal dengan `_retry` dan `refreshingPromise`, pengecualian `/auth/login`, `/auth/refresh`, `/auth/logout`), `client/src/app/store.js`, dan `client/src/features/auth/authSlice.js` (`loginUser`, `getCurrentUser` dengan `condition`, `logoutUser`, `rejectWithValue`). *(Belum diuji di browser; akan diuji bersama router & Login di Task 6–7).*
+- **Fase 2 — Task 1 & 2:** aset logo Figma, `client/.env` lokal, `services/api.js` (Axios + interceptor 401), `app/store.js`, `features/auth/authSlice.js`.
+- **Fase 2 — Task 3:** komponen `Button`, `Input`, `FieldAngka`, `SelectTanggal`, `Chip`, `Kartu`, `Dialog`, `Toast`, `PesanError`, `KeadaanKosong`, `Spinner`, `Skeleton`, `Stepper`, dan barrel `index.js`. *(Unit test Vitest & tampilan `/_komponen` menyusul di Task 5–6).*
 
 ---
 
 ## 3. Yang Belum Selesai
 - **Fase 2 — Fondasi Frontend:**
-  - Task 3: 13 komponen UI dasar di `components/ui/`.
   - Task 4: `SidebarKader`, `RootLayout`, `ProtectedRoute`, `ErrorBoundary`, `NotFoundPage`, dan `router/index.jsx`.
   - Task 5: `LoginPage` dan halaman preview `/_komponen`.
   - Task 6: Unit test Vitest + React Testing Library (`Button`, `Input`, `Chip`, `ProtectedRoute`).
@@ -30,15 +29,13 @@
 ---
 
 ## 4. File yang Terakhir Diubah
-- `client/src/services/api.js`
-- `client/src/features/auth/authSlice.js`
-- `client/src/app/store.js`
+- `client/src/components/ui/{Button,Input,FieldAngka,SelectTanggal,Chip,Kartu,Dialog,Toast,PesanError,KeadaanKosong,Spinner,Skeleton,Stepper,index}.js(x)`
 - `doc/PROGRESS.md`
 
 ---
 
 ## 5. Langkah Berikutnya
-- Mengerjakan **Task 3**: membangun 13 komponen UI dasar di `client/src/components/ui/` sesuai `DESIGN-CareLog.md` §6 dan referensi Figma.
+- Mengerjakan **Task 4**: mengimplementasikan `SidebarKader.jsx`, `RootLayout.jsx`, `ProtectedRoute.jsx`, `ErrorBoundary.jsx`, halaman placeholder, dan `router/index.jsx`, lalu commit.
 
 ---
 
