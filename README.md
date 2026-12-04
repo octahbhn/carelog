@@ -21,7 +21,7 @@ CareLog menyelesaikan masalah ini melalui alur pencarian profil, validasi kewaja
 
 ## 3. Fitur Utama (MVP Kader)
 
-1. **Autentikasi Kader**: Login dan logout kader dengan rute privat berbasis JWT HTTP-only cookie (**backend selesai di Fase 1**, frontend akan dilengkapi).
+1. **Autentikasi Kader**: Login dan logout kader dengan rute privat berbasis JWT HTTP-only cookie (**selesai di Fase 1–2**: endpoint `/api/auth/*`, Axios interceptor 401, Redux `authSlice`, `ProtectedRoute`, dan `LoginPage` sesuai Figma).
 2. **Beranda Kader**: Ringkasan bulan berjalan (terdaftar, sudah diperiksa, belum diperiksa, rincian 4 kategori) dan tombol utama **Cari Warga** (**API selesai**, UI akan dilengkapi).
 3. **Cari Warga**: Pencarian global NIK atau nama, filter kategori, paginasi, hasil berupa kartu, dan tombol **Tambah Warga Baru** (**API selesai**, UI akan dilengkapi).
 4. **Registrasi Warga Baru**: Input identitas sekali dengan cek duplikasi NIK (`409`) dan saran kategori otomatis berdasarkan umur (**API selesai**, UI akan dilengkapi).
