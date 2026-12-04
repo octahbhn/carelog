@@ -5,46 +5,41 @@
 ---
 
 ## 1. Fase dan Tugas yang Sedang Dikerjakan
-- **Fase saat ini:** Fase 2 — Fondasi Frontend, HeaderNav & Dashboard (`feat/fase-2-frontend-foundation`).
-- **Tugas selesai baru saja:** Mengganti seluruh layout sidebar menjadi header navigasi atas (`HeaderNav` sticky), menambahkan kontrol ukuran teks (`A / A+ / A++`) + mode kontras tinggi, footer + dialog `Panduan Bantuan Kader`, dan mengimplementasikan halaman **Dashboard Operasional** (`/`) terhubung ke API.
+- **Fase saat ini:** Fase 2 — Fondasi Frontend, HeaderNav & Dashboard (**Selesai & Terverifikasi**; siap masuk perencanaan Fase 3).
+- **Branch aktif:** `feat/fase-2-frontend-foundation`
 
 ---
 
 ## 2. Yang Sudah Selesai dan Sudah Diuji
-- **Fase 0 — Setup & Perencanaan:** selesai & teruji.
-- **Fase 1 — Database PostgreSQL & Backend Express:** selesai & teruji (`26/26` skenario API lulus).
-- **Fase 2 — Fondasi Frontend & Revisi Header Atas + Dashboard:**
+- **Fase 0 — Setup & Perencanaan:** selesai & teruji (`npm run build`, dev server client & server).
+- **Fase 1 — Database PostgreSQL & Backend Express:** selesai & teruji (`26/26` skenario API lulus di port `5000`).
+- **Fase 2 — Fondasi Frontend, HeaderNav & Dashboard:**
   - `HeaderNav` sticky (logo + CareLog, 4 tab urutan tetap: Dashboard Operasional, Pencarian & Registrasi, Pemeriksaan, Logbook; `Ukuran: A A+ A++` di `localStorage`; tombol `Kontras` toggle kelas `.high-contrast`; kartu kader `/akun`; tombol `Keluar`). `SidebarKader.jsx` dihapus total.
   - `RootLayout` (HeaderNav + konten maks `1200px` padding `32px` di atas `#F5EEDD` + footer dengan `Panduan Bantuan Kader`).
-  - `BerandaPage` (`/`): judul `Dashboard Operasional`, tombol `Daftarkan Warga Baru` & `Cari Warga`, 3 kartu ringkasan (Total + rincian 4 kategori, Sudah Diperiksa + persentase + progress bar, Belum Diperiksa + tautan belum hadir), serta tabel `Aktivitas Pemeriksaan Terkini` (5 baris/halaman, cari, paginasi, chip `Terisi` / `Perlu dicek ulang`, tombol `Detail`).
+  - `LoginPage` sesuai Figma + `DESIGN.md` §6.13, halaman preview sementara `/_komponen`, serta `BerandaPage` (`/` Dashboard Operasional terhubung ke API `/dashboard/ringkasan` & `/logbook`).
   - **Unit test Vitest + RTL (`6 file, 14 test lulus`):** `Button`, `Input`, `Chip`, `ProtectedRoute`, `HeaderNav`, dan `RootLayout`.
   - **Build produksi Vite:** sukses dalam `1.52s`.
+  - **Verifikasi Browser Fase 2 (dilakukan manual oleh pengguna pada viewport 1280 px):** seluruh butir verifikasi (login salah/benar, proteksi `/warga`, pertahanan sesi saat refresh, logout, `HeaderNav`, Dashboard, dan `/_komponen`) dinyatakan **lolos**; browser agent dilewati.
   - `doc/DESIGN-CareLog (1).md` §5.2, `doc/ASSUMPTIONS.md`, `doc/BACKLOG.md`, dan `README.md` telah diperbarui.
 
 ---
 
 ## 3. Yang Belum Selesai
-- Verifikasi visual & tangkapan layar pada viewport `1280 px` (Dashboard, Cari Warga aktif, Logbook aktif) melalui `browser` agent tertunda karena Chrome remote debugging belum aktif (`DevToolsActivePort` tidak ditemukan di `C:\Users\LENOVO\AppData\Local\Google\Chrome\User Data\DevToolsActivePort`).
-- **Fase 3–6:** Halaman Cari Warga penuh, Registrasi Warga Baru, Profil Warga, Stepper Pemeriksaan Dinamis, Logbook Bulanan, dan Uji Akhir.
+- **Fase 3–6:** Implementasi halaman Cari Warga penuh, Registrasi Warga Baru, Profil Warga, Stepper Pemeriksaan Dinamis + `validasi.js` frontend, Logbook Bulanan + grafik Recharts, serta Uji Akhir.
 
 ---
 
 ## 4. File yang Terakhir Diubah
-- `client/src/components/layout/HeaderNav.jsx` (baru; `SidebarKader.jsx` dihapus)
-- `client/src/layouts/RootLayout.jsx`, `client/src/index.css`
-- `client/src/features/dashboard/dashboardSlice.js`, `client/src/app/store.js`
-- `client/src/utils/{maskNik,formatTanggal}.js`
-- `client/src/pages/{BerandaPage,CariWargaPage}.jsx`
-- `client/src/components/layout/__tests__/HeaderNav.test.jsx`, `client/src/layouts/__tests__/RootLayout.test.jsx`
-- `doc/{DESIGN-CareLog (1).md,ASSUMPTIONS.md,BACKLOG.md,PROGRESS.md}`, `README.md`
+- `doc/PROGRESS.md`
+- `doc/BACKLOG.md`
 
 ---
 
 ## 5. Langkah Berikutnya
-1. Menjalankan server backend (`5000`) & frontend (`5173`) lalu memverifikasi tampilan `1280 px` + mengambil tangkapan layar Dashboard, Cari Warga aktif, dan Logbook aktif.
-2. Menyusun tabel perbandingan hasil implementasi terhadap mockup Figma.
+- Membuat **Implementation Plan & Task List Fase 3** (fitur Pencarian Warga, Registrasi Warga Baru, dan Profil Warga) sesuai `AGENTS.md` bagian F.1 dan menunggu persetujuan pengguna.
 
 ---
 
 ## 6. Asumsi atau Masalah yang Terbuka
 - `client/.gitignore` masih berstatus *modified* (unstaged) dari perubahan lokal sebelumnya dan sengaja tidak di-commit.
+- Seluruh asumsi domain & penyesuaian Figma vs `DESIGN-CareLog.md` tercatat di `doc/ASSUMPTIONS.md`.
