@@ -6,35 +6,35 @@
 
 ## 1. Fase dan Tugas yang Sedang Dikerjakan
 - **Fase saat ini:** Fase 2 — Fondasi Frontend (`feat/fase-2-frontend-foundation`).
-- **Tugas selesai baru saja:** Task 5 — Halaman `LoginPage.jsx` (semirip Figma `Login Kader Posyandu — CareLog.png` + `DESIGN.md` §6.13) dan halaman preview komponen `/_komponen` (`KomponenPreviewPage.jsx`).
+- **Tugas selesai baru saja:** Task 6 — Menulis dan menjalankan unit test Vitest + React Testing Library (`Button`, `Input`, `Chip`, `ProtectedRoute`).
 
 ---
 
 ## 2. Yang Sudah Selesai dan Sudah Diuji
 - **Fase 0 — Setup & Perencanaan:** selesai & teruji.
 - **Fase 1 — Database PostgreSQL & Backend Express:** selesai & teruji (`26/26` skenario API lulus di port `5000`).
-- **Fase 2 — Task 1–4:** aset logo Figma, `client/.env`, `services/api.js`, `app/store.js`, `authSlice.js`, 13 komponen UI dasar, `SidebarKader`, `RootLayout`, `ProtectedRoute`, `ErrorBoundary`, `NotFoundPage`, dan `router/index.jsx` (build berhasil `2.14s`).
-- **Fase 2 — Task 5:** `LoginPage.jsx` (header biru, logo besar, kartu putih, tombol `"Tampilkan"` kata sandi, pesan bantuan koordinator, terhubung ke `loginUser`) dan `KomponenPreviewPage.jsx` (`/_komponen`).
+- **Fase 2 — Task 1–5:** aset logo Figma, `client/.env`, Axios interceptor 401, Redux `authSlice`, 13 komponen UI dasar, `SidebarKader`, `RootLayout`, `ProtectedRoute`, `ErrorBoundary`, `NotFoundPage`, `router/index.jsx`, `LoginPage.jsx`, dan `KomponenPreviewPage.jsx` (`/_komponen`).
+- **Fase 2 — Task 6:** seluruh 4 file test (10 skenario uji) untuk `Button`, `Input`, `Chip`, dan `ProtectedRoute` lulus (`vitest --run`), serta `vite build` sukses dalam `2.52s`.
 
 ---
 
 ## 3. Yang Belum Selesai
-- **Fase 2 — Fondasi Frontend:**
-  - Task 6: Unit test Vitest + React Testing Library (`Button`, `Input`, `Chip`, `ProtectedRoute`).
-  - Task 7: Verifikasi browser 1280 px, skor kontras warna, pembaruan `README.md`, `doc/ASSUMPTIONS.md`, `doc/BACKLOG.md`.
+- **Fase 2 — Task 7:** Verifikasi alur auth & `/_komponen` lewat browser agent pada viewport 1280 px, perhitungan skor kontras warna, pembaruan `README.md`, `doc/ASSUMPTIONS.md`, `doc/BACKLOG.md`, dan commit akhir Fase 2.
 - **Fase 3–6:** Fitur Warga, Pemeriksaan & Logbook, serta Uji Akhir & Opsional.
 
 ---
 
 ## 4. File yang Terakhir Diubah
-- `client/src/pages/LoginPage.jsx`
-- `client/src/pages/KomponenPreviewPage.jsx`
+- `client/src/vitest.setup.js`
+- `client/vite.config.js`
+- `client/src/components/ui/__tests__/{Button,Input,Chip}.test.jsx`
+- `client/src/components/layout/__tests__/ProtectedRoute.test.jsx`
 - `doc/PROGRESS.md`
 
 ---
 
 ## 5. Langkah Berikutnya
-- Mengerjakan **Task 6**: menulis dan menjalankan unit test Vitest + React Testing Library untuk `Button`, `Input`, `Chip`, dan `ProtectedRoute`, lalu commit.
+- Mengerjakan **Task 7**: menjalankan server backend & frontend dev server, menguji alur auth pada viewport 1280 px lewat browser agent, menghitung skor kontras warna, dan memperbarui dokumentasi.
 
 ---
 
