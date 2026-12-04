@@ -42,9 +42,6 @@
   --tap-min: 48px;
   --tap-comfort: 56px;
   --page-padding: 20px;
-  --nav-height: 72px;         /* bottom nav */
-  --fab-size: 64px;           /* tombol bulat tengah */
-  --fab-lift: 24px;           /* seberapa jauh menonjol ke atas bar */
 
   /* Shadow */
   --shadow-1: 0 2px 8px rgba(22, 88, 123, 0.10);
@@ -52,7 +49,7 @@
 }
 
 html {
-  font-size: 100%; /* hormati pengaturan teks pengguna */
+  font-size: 100%; /* hormati pengaturan teks pengguna (100% / 112.5% / 125%) */
 }
 
 body {
@@ -62,6 +59,42 @@ body {
   background: var(--color-background);
   font-family: var(--font-sans);
   margin: 0;
+}
+
+/* Token mode kontras tinggi sederhana saat kelas .high-contrast aktif pada <html> */
+html.high-contrast {
+  --color-background: #FFFFFF;
+  --color-border: #12303F;
+  --color-primary: #0B3A54;
+  --color-primary-dark: #062536;
+  --color-text: #000000;
+  --color-text-secondary: #12303F;
+}
+
+html.high-contrast body {
+  background: #FFFFFF;
+  color: #000000;
+}
+
+html.high-contrast .bg-cream {
+  background-color: #F4F4F4 !important;
+}
+
+html.high-contrast .border-cream-dark {
+  border-color: #12303F !important;
+}
+
+html.high-contrast .text-ink,
+html.high-contrast .text-ink-soft {
+  color: #000000 !important;
+}
+
+html.high-contrast .bg-primary {
+  background-color: #0B3A54 !important;
+}
+
+html.high-contrast .text-primary {
+  color: #0B3A54 !important;
 }
 
 :focus-visible {

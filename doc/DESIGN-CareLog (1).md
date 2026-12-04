@@ -127,19 +127,24 @@ Kartu putih di atas krem wajib punya shadow **dan** border 1 px `#E8DFC8` agar b
 - Bottom navigation mengikuti referensi: **4 tab + tombol bulat besar di tengah** (detail di 5.3).
 - **Tidak ada side drawer** seperti di referensi. Menu penting tampil di Beranda sebagai ubin besar dan di bottom nav.
 
-### 5.2 Desktop (Puskesmas)
+### 5.2 Desktop (Kader & Puskesmas)
+
+> **Catatan Revisi:** Desktop memakai header navigasi atas sesuai Figma; sidebar tidak dipakai.
 
 ```
-┌──────────┬────────────────────────────────┐
-│ Sidebar  │ Header halaman (judul + aksi)  │
-│ #16587B  ├────────────────────────────────┤
-│ 260 px   │ Konten (krem)                  │
-│ teks 18  │ Kartu ringkasan │ Tabel        │
-└──────────┴────────────────────────────────┘
+┌───────────────────────────────────────────────────────────┐
+│ HeaderNav sticky (64 px, #FFFFFF, border bawah #E8DFC8)   │
+│ Logo CareLog │ Tab 1–4 │ A A+ A++ │ Kontras │ Kader │ Out │
+├───────────────────────────────────────────────────────────┤
+│ Konten utama (latar krem #F5EEDD, maks 1200 px, px 32 px) │
+│ Kartu ringkasan │ Tabel                                   │
+├───────────────────────────────────────────────────────────┤
+│ Footer ringkas + Panduan Bantuan Kader                    │
+└───────────────────────────────────────────────────────────┘
 ```
 
-- Sidebar tetap terlihat (tidak bisa diciutkan) dengan ikon + teks 18 px.
-- Konten maksimal 1200 px, kartu ringkasan 3–4 kolom di atas, tabel di bawah.
+- Header navigasi atas bersifat sticky dengan tinggi minimal 48 px untuk tiap tombol tab.
+- Konten maksimal 1200 px, padding horizontal 32 px, kartu ringkasan 3 kolom di atas, tabel di bawah.
 
 ### 5.3 Bottom Navigation (Mobile: Warga & Kader)
 

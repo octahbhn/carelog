@@ -1,18 +1,20 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { getCurrentUser, logoutUser } from '../features/auth/authSlice';
-import { SidebarKader } from '../components/layout/SidebarKader';
-import { Spinner } from '../components/ui';
+import { HeaderNav } from '../components/layout/HeaderNav';
+import { Dialog, Spinner } from '../components/ui';
 
 /**
- * Layout utama kader: Sidebar tetap 260 px + area konten krem maks 1200 px (padding 32 px).
- * Menginisialisasi sesi user melalui getCurrentUser sekali saat mount.
+ * Layout utama kader sesuai AGENTS.md bagian E & frame Figma "Dashboard Operasional":
+ * HeaderNav sticky di atas, area konten krem #F5EEDD maks 1200 px dengan padding horizontal 32 px,
+ * dan footer ringkas di bawah.
  */
 export function RootLayout() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, initialized, status } = useSelector((state) => state.auth);
+  const [panduanOpen, setPanduanOpen] = useState(false);
 
   useEffect(() => {
     if (!initialized) {
@@ -24,7 +26,7 @@ export function RootLayout() {
     try {
       await dispatch(logoutUser()).unwrap();
     } catch {
-      // Tetap arahkan ke halaman login meskipun request gagal
+      // Tetap arahkan ke /login meskipun request gagal
     } finally {
       navigate('/login', { replace: true });
     }
@@ -43,25 +45,58 @@ export function RootLayout() {
   }
 
   return (
-    <div className="min-h-screen flex bg-cream text-ink">
-      <SidebarKader
+    <div className="min-h-screen flex flex-col bg-cream text-ink">
+      <HeaderNav
         user={user}
         onLogout={handleLogout}
         loggingOut={status === 'loading'}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col justify-between">
-        <main className="w-full max-w-[1200px] mx-auto p-8 flex-1">
-          <Outlet />
-        </main>
+      <main className="w-full max-w-[1200px] mx-auto px-8 py-8 flex-1">
+        <Outlet />
+      </main>
 
-        <footer className="border-t border-cream-dark bg-white/70 px-8 py-4 text-caption text-ink-soft">
-          <div className="max-w-[1200px] mx-auto flex flex-wrap items-center justify-between gap-2">
-            <span>CareLog Posyandu — RW 03 Kelurahan Made, Surabaya</span>
-            <span>Pencatatan Pemeriksaan Kader</span>
+      <footer className="bg-white border-t border-cream-dark px-8 py-4 text-caption text-ink-soft">
+        <div className="max-w-[1200px] mx-auto flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-bold text-primary">CareLog Posyandu</span>
+            <span aria-hidden="true">•</span>
+            <span>
+              Sistem Pencatatan Pemeriksaan Kesehatan Warga — Posyandu RW 03 Kelurahan Made, Surabaya
+            </span>
           </div>
-        </footer>
-      </div>
+
+          <button
+            type="button"
+            onClick={() => setPanduanOpen(true)}
+            className="text-primary font-semibold underline hover:text-primary-dark min-h-[48px] px-2 inline-flex items-center"
+          >
+            Panduan Bantuan Kader
+          </button>
+        </div>
+      </footer>
+
+      <Dialog
+        open={panduanOpen}
+        title="Panduan Singkat Kader CareLog"
+        description="Ikuti tiga langkah berikut saat mencatat pemeriksaan bulanan Posyandu:"
+        confirmLabel="Mengerti"
+        cancelLabel="Tutup"
+        onConfirm={() => setPanduanOpen(false)}
+        onCancel={() => setPanduanOpen(false)}
+      >
+        <ol className="list-decimal pl-6 space-y-2 text-body text-ink">
+          <li>
+            Pilih <strong>Pencarian &amp; Registrasi</strong> untuk mencari warga berdasarkan NIK atau nama.
+          </li>
+          <li>
+            Bila warga belum terdaftar, pilih <strong>Daftarkan Warga Baru</strong> untuk menyimpan identitasnya satu kali saja.
+          </li>
+          <li>
+            Buka profil warga dan isi <strong>Pemeriksaan Bulan Ini</strong>, lalu periksa ringkasan sebelum menekan Simpan.
+          </li>
+        </ol>
+      </Dialog>
     </div>
   );
 }

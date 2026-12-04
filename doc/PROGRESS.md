@@ -5,46 +5,46 @@
 ---
 
 ## 1. Fase dan Tugas yang Sedang Dikerjakan
-- **Fase saat ini:** Fase 2 — Fondasi Frontend (`feat/fase-2-frontend-foundation`).
-- **Status Fase 2:** Implementasi kode, unit test Vitest (`10/10` lulus), build produksi (`2.52s`), dan audit kontras WCAG AA/AAA selesai. Verifikasi UI melalui `browser` agent tertunda karena Chrome remote debugging belum aktif di mesin lokal.
+- **Fase saat ini:** Fase 2 — Fondasi Frontend, HeaderNav & Dashboard (`feat/fase-2-frontend-foundation`).
+- **Tugas selesai baru saja:** Mengganti seluruh layout sidebar menjadi header navigasi atas (`HeaderNav` sticky), menambahkan kontrol ukuran teks (`A / A+ / A++`) + mode kontras tinggi, footer + dialog `Panduan Bantuan Kader`, dan mengimplementasikan halaman **Dashboard Operasional** (`/`) terhubung ke API.
 
 ---
 
 ## 2. Yang Sudah Selesai dan Sudah Diuji
 - **Fase 0 — Setup & Perencanaan:** selesai & teruji.
-- **Fase 1 — Database PostgreSQL & Backend Express:** selesai & teruji (`26/26` skenario API lulus di port `5000`).
-- **Fase 2 — Fondasi Frontend:**
-  - Task 1: aset logo Figma (`logo-big.png`, `logo-sm.png`) dan `client/.env`.
-  - Task 2: `services/api.js` (Axios + interceptor 401 refresh tunggal), `app/store.js`, `features/auth/authSlice.js`.
-  - Task 3: 13 komponen UI dasar (`Button`, `Input`, `FieldAngka`, `SelectTanggal`, `Chip`, `Kartu`, `Dialog`, `Toast`, `PesanError`, `KeadaanKosong`, `Spinner`, `Skeleton`, `Stepper`).
-  - Task 4: `SidebarKader` (260 px tetap), `RootLayout`, `ProtectedRoute`, `ErrorBoundary`, `NotFoundPage`, placeholder halaman, dan `router/index.jsx`.
-  - Task 5: `LoginPage` (sesuai Figma + `DESIGN.md` §6.13, terhubung ke backend) dan halaman preview sementara `/_komponen`.
-  - Task 6: **10/10 unit test Vitest + React Testing Library lulus** (`Button`, `Input`, `Chip`, `ProtectedRoute`) + `vite build` lulus (`2.52s`).
-  - Task 7 (sebagian): Skor kontras warna seluruh pasangan utama & semantik dihitung dan **semua lolos WCAG AA (≥ 4.5:1)**, dengan teks utama `#12303F` dan `#16587B` lolos **AAA (≥ 7:1)**. `doc/ASSUMPTIONS.md`, `doc/BACKLOG.md`, dan `README.md` diperbarui.
+- **Fase 1 — Database PostgreSQL & Backend Express:** selesai & teruji (`26/26` skenario API lulus).
+- **Fase 2 — Fondasi Frontend & Revisi Header Atas + Dashboard:**
+  - `HeaderNav` sticky (logo + CareLog, 4 tab urutan tetap: Dashboard Operasional, Pencarian & Registrasi, Pemeriksaan, Logbook; `Ukuran: A A+ A++` di `localStorage`; tombol `Kontras` toggle kelas `.high-contrast`; kartu kader `/akun`; tombol `Keluar`). `SidebarKader.jsx` dihapus total.
+  - `RootLayout` (HeaderNav + konten maks `1200px` padding `32px` di atas `#F5EEDD` + footer dengan `Panduan Bantuan Kader`).
+  - `BerandaPage` (`/`): judul `Dashboard Operasional`, tombol `Daftarkan Warga Baru` & `Cari Warga`, 3 kartu ringkasan (Total + rincian 4 kategori, Sudah Diperiksa + persentase + progress bar, Belum Diperiksa + tautan belum hadir), serta tabel `Aktivitas Pemeriksaan Terkini` (5 baris/halaman, cari, paginasi, chip `Terisi` / `Perlu dicek ulang`, tombol `Detail`).
+  - **Unit test Vitest + RTL (`6 file, 14 test lulus`):** `Button`, `Input`, `Chip`, `ProtectedRoute`, `HeaderNav`, dan `RootLayout`.
+  - **Build produksi Vite:** sukses dalam `1.52s`.
+  - `doc/DESIGN-CareLog (1).md` §5.2, `doc/ASSUMPTIONS.md`, `doc/BACKLOG.md`, dan `README.md` telah diperbarui.
 
 ---
 
 ## 3. Yang Belum Selesai
-- **Verifikasi Browser Agent (Task 7):** belum dapat berjalan karena koneksi ke Chrome DevTools gagal (`DevToolsActivePort` tidak ditemukan di `C:\Users\LENOVO\AppData\Local\Google\Chrome\User Data\DevToolsActivePort`).
-- **Fase 3–6:** Implementasi halaman Beranda, Cari Warga, Registrasi Warga Baru, Profil Warga, Stepper Pemeriksaan Dinamis, Logbook Bulanan, dan Uji Akhir.
+- Verifikasi visual & tangkapan layar pada viewport `1280 px` (Dashboard, Cari Warga aktif, Logbook aktif) melalui `browser` agent.
+- **Fase 3–6:** Halaman Cari Warga penuh, Registrasi Warga Baru, Profil Warga, Stepper Pemeriksaan Dinamis, Logbook Bulanan, dan Uji Akhir.
 
 ---
 
 ## 4. File yang Terakhir Diubah
-- `doc/ASSUMPTIONS.md`
-- `doc/BACKLOG.md`
-- `README.md`
-- `doc/PROGRESS.md`
+- `client/src/components/layout/HeaderNav.jsx` (baru; `SidebarKader.jsx` dihapus)
+- `client/src/layouts/RootLayout.jsx`, `client/src/index.css`
+- `client/src/features/dashboard/dashboardSlice.js`, `client/src/app/store.js`
+- `client/src/utils/{maskNik,formatTanggal}.js`
+- `client/src/pages/{BerandaPage,CariWargaPage}.jsx`
+- `client/src/components/layout/__tests__/HeaderNav.test.jsx`, `client/src/layouts/__tests__/RootLayout.test.jsx`
+- `doc/{DESIGN-CareLog (1).md,ASSUMPTIONS.md,BACKLOG.md,PROGRESS.md}`, `README.md`
 
 ---
 
 ## 5. Langkah Berikutnya
-1. Pengguna mengaktifkan remote debugging di Chrome (`chrome://inspect/#remote-debugging`) atau memverifikasi manual di `http://localhost:5173`.
-2. Setelah Chrome DevTools siap, jalankan verifikasi browser agent pada viewport `1280×800` untuk skenario login salah, login benar, refresh sesi, `/_komponen`, logout, dan proteksi `/warga`.
-3. Setelah Fase 2 terverifikasi penuh, lanjut ke perencanaan **Fase 3**.
+1. Menjalankan server backend (`5000`) & frontend (`5173`) lalu memverifikasi tampilan `1280 px` + mengambil tangkapan layar Dashboard, Cari Warga aktif, dan Logbook aktif.
+2. Menyusun tabel perbandingan hasil implementasi terhadap mockup Figma.
 
 ---
 
 ## 6. Asumsi atau Masalah yang Terbuka
-- **Kendala Browser Agent:** `Could not find DevToolsActivePort for chrome at C:\Users\LENOVO\AppData\Local\Google\Chrome\User Data\DevToolsActivePort (ENOENT)`.
 - `client/.gitignore` masih berstatus *modified* (unstaged) dari perubahan lokal sebelumnya dan sengaja tidak di-commit.
