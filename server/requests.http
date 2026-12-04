@@ -1,0 +1,191 @@
+@baseUrl = http://localhost:5000/api
+
+### 0. Health Check
+GET http://localhost:5000/api/health
+
+### ---------------------------------------------------------------------------
+### 1. AUTHENTICATION
+### ---------------------------------------------------------------------------
+
+### 1a. Login salah (harus 401)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "kader.rw03",
+  "password": "PasswordSalah123"
+}
+
+### 1b. Akses endpoint privat tanpa cookie (harus 401)
+POST {{baseUrl}}/auth/me
+
+### 1c. Login kader demo yang benar (200 + set HTTP-only cookies)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "kader.rw03",
+  "password": "KaderMade2026!"
+}
+
+### 1d. Ambil profil kader saat ini dari cookie (200)
+POST {{baseUrl}}/auth/me
+
+### 1e. Perbarui accessToken dari cookie refreshToken (200)
+POST {{baseUrl}}/auth/refresh
+
+### ---------------------------------------------------------------------------
+### 2. WARGA
+### ---------------------------------------------------------------------------
+
+### 2a. Cari warga (tanpa query, halaman 1, limit 10 -> 200)
+GET {{baseUrl}}/warga?q=&kategori=&page=1&limit=10
+
+### 2b. Cari warga berdasarkan nama / prefix NIK + filter kategori (200)
+GET {{baseUrl}}/warga?q=Arka&kategori=bayi_balita&page=1&limit=10
+
+### 2c. Detail profil warga + umur otomatis (200)
+GET {{baseUrl}}/warga/1
+
+### 2d. Registrasi warga baru dengan NIK duplikat (harus 409)
+POST {{baseUrl}}/warga
+Content-Type: application/json
+
+{
+  "nik": "3578031205230001",
+  "nama": "Warga Duplikat",
+  "jenis_kelamin": "L",
+  "tanggal_lahir": "2023-05-12",
+  "kategori": "bayi_balita",
+  "alamat": "Jl. Made Barat No. 1",
+  "rt": 1,
+  "rw": 3,
+  "nama_wali": "Ibu Demo"
+}
+
+### 2e. Registrasi warga baru yang valid (harus 201)
+POST {{baseUrl}}/warga
+Content-Type: application/json
+
+{
+  "nik": "3578031508250099",
+  "nama": "Bima Sakti Putra",
+  "jenis_kelamin": "L",
+  "tanggal_lahir": "2025-08-15",
+  "kategori": "bayi_balita",
+  "alamat": "Jl. Made Barat Gg. 4 No. 10",
+  "rt": 2,
+  "rw": 3,
+  "nama_wali": "Dewi Anggraini"
+}
+
+### ---------------------------------------------------------------------------
+### 3. PEMERIKSAAN
+### ---------------------------------------------------------------------------
+
+### 3a. Riwayat pemeriksaan warga id 1, urut terbaru dulu (200)
+GET {{baseUrl}}/warga/1/pemeriksaan
+
+### 3b. Simpan pemeriksaan dengan nilai di luar rentang (harus 422)
+# Warga id 7 = Fathan Alghifari (bayi_balita, belum periksa bulan ini). BB 90 kg di luar rentang 2-25 kg.
+POST {{baseUrl}}/pemeriksaan
+Content-Type: application/json
+
+{
+  "warga_id": 7,
+  "periode_bulan": 12,
+  "periode_tahun": 2026,
+  "tanggal_periksa": "2026-12-04",
+  "bb": 90,
+  "tb": 92,
+  "lingkar_kepala": 48,
+  "lila": 16,
+  "imunisasi_diberikan": false
+}
+
+### 3c. Simpan pemeriksaan dengan kolom milik kategori lain (harus 422)
+# Bayi/Balita tidak boleh mengisi sistolik/diastolik
+POST {{baseUrl}}/pemeriksaan
+Content-Type: application/json
+
+{
+  "warga_id": 7,
+  "periode_bulan": 12,
+  "periode_tahun": 2026,
+  "tanggal_periksa": "2026-12-04",
+  "bb": 12.4,
+  "tb": 92,
+  "lingkar_kepala": 48,
+  "lila": 16,
+  "sistolik": 110,
+  "imunisasi_diberikan": false
+}
+
+### 3d. Simpan pemeriksaan ganda pada bulan yang sudah terisi (harus 409)
+# Warga id 1 sudah punya pemeriksaan di bulan berjalan dari seed
+POST {{baseUrl}}/pemeriksaan
+Content-Type: application/json
+
+{
+  "warga_id": 1,
+  "periode_bulan": 12,
+  "periode_tahun": 2026,
+  "tanggal_periksa": "2026-12-04",
+  "bb": 12.0,
+  "tb": 88.0,
+  "lingkar_kepala": 47.0,
+  "lila": 16.0,
+  "imunisasi_diberikan": true,
+  "jenis_imunisasi": "Polio"
+}
+
+### 3e. Simpan pemeriksaan baru yang valid untuk warga belum hadir bulan ini (harus 201)
+POST {{baseUrl}}/pemeriksaan
+Content-Type: application/json
+
+{
+  "warga_id": 7,
+  "periode_bulan": 12,
+  "periode_tahun": 2026,
+  "tanggal_periksa": "2026-12-04",
+  "bb": 12.6,
+  "tb": 92.5,
+  "lingkar_kepala": 48.2,
+  "lila": 16.4,
+  "imunisasi_diberikan": true,
+  "jenis_imunisasi": "DPT Lanjutan",
+  "catatan": "Pemeriksaan rutin bulan ini"
+}
+
+### 3f. Ubah pemeriksaan yang sudah ada (PUT -> 200)
+PUT {{baseUrl}}/pemeriksaan/1
+Content-Type: application/json
+
+{
+  "bb": 10.6,
+  "tb": 77.8,
+  "lingkar_kepala": 45.2,
+  "lila": 14.8,
+  "imunisasi_diberikan": false,
+  "catatan": "Koreksi penimbangan"
+}
+
+### ---------------------------------------------------------------------------
+### 4. DASHBOARD & LOGBOOK
+### ---------------------------------------------------------------------------
+
+### 4a. Ringkasan dashboard bulan berjalan (200)
+GET {{baseUrl}}/dashboard/ringkasan?bulan=12&tahun=2026
+
+### 4b. Logbook bulanan (sudah diperiksa + belum hadir, opsional filter kategori -> 200)
+GET {{baseUrl}}/logbook?bulan=12&tahun=2026&kategori=bayi_balita
+
+### 4c. Logbook tahunan (jumlah per bulan dalam 1 tahun kalender -> 200)
+GET {{baseUrl}}/logbook/tahunan?tahun=2026&kategori=
+
+### ---------------------------------------------------------------------------
+### 5. LOGOUT
+### ---------------------------------------------------------------------------
+
+### 5a. Logout kader (200 + hapus cookie)
+POST {{baseUrl}}/auth/logout

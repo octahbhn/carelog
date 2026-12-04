@@ -1,23 +1,27 @@
-import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import { env } from './config/env.js';
+import authRoutes from './routes/authRoutes.js';
+import wargaRoutes from './routes/wargaRoutes.js';
+import pemeriksaanRoutes from './routes/pemeriksaanRoutes.js';
+import dashboardRoutes from './routes/dashboardRoutes.js';
+import logbookRoutes from './routes/logbookRoutes.js';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
-const PORT = process.env.PORT || 5000;
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 
-// Middleware dasar dengan origin spesifik untuk mendukung cookie autentikasi
+// CORS dengan origin spesifik dan credentials agar HTTP-only cookie dikirim oleh browser
 app.use(
   cors({
-    origin: CLIENT_ORIGIN,
+    origin: env.clientOrigin,
     credentials: true,
   })
 );
 app.use(express.json());
 app.use(cookieParser());
 
-// Endpoint awal Fase 0 untuk memastikan server berjalan
+// Health check
 app.get('/', (req, res) => {
   res.json({ message: 'hello' });
 });
@@ -26,6 +30,17 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'hello' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server CareLog berjalan di http://localhost:${PORT}`);
+// Rute API utama di bawah prefix /api
+app.use('/api/auth', authRoutes);
+app.use('/api/warga', wargaRoutes);
+app.use('/api/pemeriksaan', pemeriksaanRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/logbook', logbookRoutes);
+
+// Middleware 404 dan error terpusat
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+app.listen(env.port, () => {
+  console.log(`Server CareLog berjalan di http://localhost:${env.port}`);
 });
