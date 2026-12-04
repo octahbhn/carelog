@@ -18,7 +18,9 @@ export const env = {
   pgPassword: process.env.PGPASSWORD || process.env.DB_PASSWORD || '',
   pgDatabase: process.env.PGDATABASE || process.env.DB_NAME || 'carelog',
   jwtAccessSecret:
-    process.env.JWT_ACCESS_SECRET || 'dev-carelog-access-secret-ubah-di-env',
+    process.env.JWT_ACCESS_SECRET ||
+    process.env.JWT_SECRET ||
+    'dev-carelog-access-secret-ubah-di-env',
   jwtRefreshSecret:
     process.env.JWT_REFRESH_SECRET || 'dev-carelog-refresh-secret-ubah-di-env',
   nodeEnv: process.env.NODE_ENV || 'development',
