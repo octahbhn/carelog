@@ -1,0 +1,55 @@
+# Product Backlog & Sprint Plan — CareLog
+
+Dokumen ini berisi daftar kebutuhan **CareLog** (web pencatatan pemeriksaan Posyandu untuk Kader RW 03, Kelurahan Made, Surabaya) yang diturunkan dari batasan cakupan pada [AGENTS.md](../AGENTS.md) bagian B serta konteks riset pada [RESEARCH-SUMMARY.md](./research/RESEARCH-SUMMARY.md).
+
+## Keterangan Prioritas (MoSCoW)
+
+- **Must**: Fitur wajib MVP agar alur utama kader (*profile-centric*: login → cari/daftar warga → lihat profil & riwayat → catat pemeriksaan bulanan → pantau logbook) berjalan utuh dan siap diuji kegunaannya.
+- **Should**: Fitur opsional bernilai tinggi yang dikerjakan **hanya** setelah seluruh item **Must** selesai dan lolos uji.
+- **Could**: Fitur opsional tambahan jika masih tersedia kapasitas setelah **Must** dan **Should** tuntas.
+
+---
+
+## Product Backlog
+
+| ID | User Story | Prioritas | Fase / Sprint | Kriteria Penerimaan Ringkas |
+|---|---|---|---|---|
+| US-01 | Sebagai kader, saya ingin login menggunakan akun kader agar hanya petugas berwenang yang dapat mengakses dan mencatat data warga. | Must | Fase 2 & Fase 3 | Form login dengan tombol "Tampilkan" kata sandi, JWT di HTTP-only cookie, endpoint privat dilindungi `verifyToken`, rute privat dilindungi `ProtectedRoute`, serta aksi "Keluar". |
+| US-02 | Sebagai kader, saya ingin melihat Beranda berisi ringkasan pemeriksaan bulan berjalan dan tombol besar "Cari Warga" agar saya langsung mengetahui capaian bulan ini dan cepat memulai pencatatan. | Must | Fase 4 | Menampilkan jumlah warga terdaftar, sudah diperiksa, belum diperiksa, rincian per 4 kategori, dan satu tombol utama "Cari Warga". |
+| US-03 | Sebagai kader, saya ingin mencari warga melalui satu kolom NIK atau nama serta filter kategori dengan hasil berupa kartu yang bisa ditekan seluruhnya agar saya tidak salah pilih dan cepat membuka profil warga. | Must | Fase 4 | Debounce pencarian, filter kategori (Semua, Bayi/Balita, Remaja, Usia Produktif, Lansia), kartu hasil menampilkan identitas ringkas (NIK disamarkan), dan pesan jelas + tombol "Tambah Warga Baru" bila tidak ditemukan. |
+| US-04 | Sebagai kader, saya ingin mendaftarkan warga baru satu kali saja dengan pengecekan duplikasi NIK dan saran kategori otomatis dari umur agar identitas warga tidak perlu diketik ulang setiap bulan. | Must | Fase 4 | Validasi NIK 16 digit + cek duplikasi di backend/frontend, tanggal lahir dengan date picker bawaan, saran kategori otomatis (manual untuk umur 5–9 tahun) yang tetap bisa diubah kader. |
+| US-05 | Sebagai kader, saya ingin melihat Profil Warga beserta NIK tersamarkan (dengan tombol "Tampilkan"), umur otomatis, ringkasan pemeriksaan terakhir, riwayat pemeriksaan, dan grafik tren sederhana agar saya mudah memantau perkembangan warga sebelum mencatat data baru. | Must | Fase 4 & Fase 5 | NIK tersamarkan secara default, toggle teks "Tampilkan", umur terhitung otomatis, grafik garis 1 ukuran per grafik dengan kalimat kesimpulan dan tabel alternatif. |
+| US-06 | Sebagai kader, saya ingin mencatat pemeriksaan bulan berjalan melalui form bertahap (stepper) dengan kolom dinamis per kategori agar proses input lebih fokus dan bebas dari salah ketik. | Must | Fase 5 | Indikator teks "Langkah X dari Y", tombol "Kembali" (Outline) & "Lanjut" (Primary), field dinamis per 4 kategori dengan satuan di kanan input, serta pembatasan 1 catatan per warga per bulan (`UNIQUE`). |
+| US-07 | Sebagai kader, saya ingin mendapatkan validasi batas kewajaran angka, peringatan perubahan besar dari bulan lalu, dialog konfirmasi, dan pesan sukses yang jelas agar data pemeriksaan yang tersimpan akurat. | Must | Fase 5 | Nilai di luar rentang memblokir lanjut dengan pesan perbaikan; perubahan besar memunculkan peringatan yang bisa dikonfirmasi; dialog konfirmasi sebelum simpan; banner sukses minimal 6 detik. |
+| US-08 | Sebagai kader, saya ingin membuka Logbook Bulanan berdasarkan bulan, tahun, dan kategori untuk melihat tabel warga yang sudah diperiksa, daftar warga belum hadir, dan grafik capaian satu tahun kalender agar rekap kegiatan bulanan terpantau rapi. | Must | Fase 5 | Filter bulan/tahun/kategori, tabel warga sudah diperiksa, daftar warga belum hadir, dan grafik capaian bulanan 1 tahun. |
+| US-09 | Sebagai kader, saya ingin melihat indikator loading, pesan error yang membimbing, keadaan kosong yang ramah, dan tampilan aksesibel pada setiap halaman agar saya tidak bingung ketika data kosong atau koneksi bermasalah. | Must | Fase 3–6 | State loading, error, sukses, dan kosong konsisten di seluruh halaman; teks body 18 px (min 16 px); target sentuh ≥ 48–56 px; status selalu memakai warna + ikon + teks. |
+| US-10 | Sebagai kader, saya ingin mengubah data pemeriksaan yang baru dicatat dalam batas waktu 7 hari agar saya dapat memperbaiki salah catat tanpa membuat data ganda. | Should | Fase 6 (Opsional) | Tombol "Lihat/Ubah Pemeriksaan Bulan Ini" mengizinkan pembaruan hanya jika usia catatan ≤ 7 hari dan tervalidasi di backend. |
+| US-11 | Sebagai kader, saya ingin isian form pemeriksaan tersimpan otomatis sebagai draf di browser (`localStorage`) agar data tidak hilang jika halaman tidak sengaja tertutup. | Could | Fase 6 (Opsional) | Draf tersimpan lokal per warga/periode dan dihapus otomatis setelah simpan berhasil. |
+| US-12 | Sebagai penguji/peneliti usability, saya ingin membuka halaman internal "Mode Uji Usability" agar skenario pengujian (waktu penyelesaian, keberhasilan, error) dapat dicatat secara terstruktur. | Could | Fase 6 (Opsional) | Halaman internal opsional untuk mendukung evaluasi usability testing (hanya bila seluruh fitur Must lolos). |
+
+---
+
+## Pembagian Sprint (Fase 0 – Fase 6)
+
+| Fase / Sprint | Fokus Utama | Deliverable |
+|---|---|---|
+| **Fase 0 (Setup & Perencanaan)** | Fondasi repository, struktur folder monorepo, scaffold `client/` & `server/`, design tokens, dokumen backlog/asumsi, README awal. | Branch `main`/`develop`/`feat/fase-0-setup`, aplikasi hello client & server jalan, token `DESIGN-CareLog` terpasang, `doc/BACKLOG.md`, `doc/ASSUMPTIONS.md`, `README.md`. |
+| **Fase 1 (Database & Seed)** | Skema relasional PostgreSQL (`kader`, `warga`, `pemeriksaan`, `refresh_tokens`), constraint PK/FK/UNIQUE/CHECK/NUMERIC, dan data seed fiktif. | `server/db/schema.sql`, `server/db/seed.sql`, skrip verifikasi query & constraint. |
+| **Fase 2 (Backend API & Auth)** | Express API untuk autentikasi JWT HTTP-only cookie (`login`, `refresh`, `me`, `logout`), middleware `verifyToken`, serta endpoint warga, pemeriksaan, dan logbook dengan validasi server-side. | Route, controller, validasi server, CORS spesifik, dan uji endpoint backend. |
+| **Fase 3 (Fondasi Frontend & Auth)** | Konfigurasi `createBrowserRouter`, `RootLayout` (sidebar tetap 260 px + `Outlet`), `ProtectedRoute`, `ErrorBoundary`, Axios interceptor 401 (`_retry` + single `refreshing` promise), Redux store & `authSlice`, komponen atom/molekul dasar, halaman Login. | Alur login, pemulihan sesi `/auth/me`, refresh token otomatis, dan logout berjalan end-to-end. |
+| **Fase 4 (Beranda, Cari & Profil Warga)** | Halaman Beranda kader, Cari Warga (debounce + filter kategori + kartu), Registrasi Warga Baru (cek NIK duplikat + saran kategori umur), serta halaman Profil Warga (masking NIK, umur otomatis, ringkasan & daftar riwayat). | Alur pencarian hingga registrasi dan pembacaan profil warga terhubung ke API. |
+| **Fase 5 (Stepper Pemeriksaan & Logbook)** | `useReducer` form stepper dinamis 4 kategori, `validasi.js` (rentang kewajaran + peringatan perubahan bulan lalu), dialog konfirmasi, grafik tren Recharts + kalimat kesimpulan, serta halaman Logbook Bulanan (sudah diperiksa, belum hadir, grafik tahunan). | Pencatatan pemeriksaan bulanan dan pemantauan logbook berjalan lengkap sesuai aturan 1 catatan/bulan. |
+| **Fase 6 (Pengujian, Aksesibilitas & Opsional)** | Unit/component test (Vitest + React Testing Library), uji alur end-to-end di browser (1280 px, zoom 200%, console bersih), audit kontras/aksesibilitas, pembaruan dokumentasi final, serta fitur opsional (Should/Could) bila seluruh Must lolos. | Laporan uji, suite test lulus, `README.md` final, dan kandidat fitur opsional yang disetujui. |
+
+---
+
+## Di Luar Cakupan (Tidak Dibangun)
+
+Sesuai `AGENTS.md` bagian B, fitur berikut **dilarang** dibuat maupun diberi placeholder/menu pada proyek ini:
+- Peran Warga dan Puskesmas
+- OTP WhatsApp
+- KMS digital dan perhitungan status gizi / z-score (termasuk label seperti "Gizi kurang", "Stunting", "Hipertensi")
+- Jadwal dan agenda Posyandu, notifikasi, rujukan, edukasi
+- Ekspor laporan (Excel/CSV/PDF)
+- Mode offline / PWA, antrean hari-H, multi-profil keluarga
+- Text-to-speech, QR code, gamifikasi, serta diagnosis atau saran medis otomatis
