@@ -1,5 +1,19 @@
-# Logs
-logs
+# Dependensi
+node_modules/
+
+# Hasil build
+dist/
+dist-ssr/
+build/
+
+# JANGAN di-commit
+.env
+.env.*
+!.env.example
+*.local
+
+# Log
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -7,16 +21,15 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
+# Hasil test dan coverage
+coverage/
 
-# Editor directories and files
+# Editor dan sistem operasi
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj

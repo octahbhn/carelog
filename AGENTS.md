@@ -105,23 +105,28 @@ carelog/
 
 # E. DESAIN (WAJIB DIIKUTI)
 
-**Sumber kebenaran:** token (warna, font, spasi, radius, shadow, ukuran target sentuh, microcopy) = `docs/DESIGN-CareLog.md`. Tata letak layar = gambar di `docs/figma/` (jika ada). Bila Figma dan DESIGN.md bertentangan pada **token**, DESIGN.md menang. Bila bertentangan pada **tata letak**, Figma menang. Catat setiap pertentangan di `docs/ASSUMPTIONS.md`.
+**Sumber kebenaran:** token (warna, font, spasi, radius, shadow, ukuran target sentuh, microcopy) = `doc/DESIGN-CareLog.md`. Tata letak layar = gambar di `doc/figma/` (baca berurutan sesuai nomor file; frame design system adalah acuan komponen). Bila Figma dan DESIGN.md bertentangan pada **token**, DESIGN.md menang. Bila bertentangan pada **tata letak**, Figma menang. Bila isi Figma melebihi cakupan di bagian B, **cakupan bagian B menang**: elemen itu tidak dibuat. Catat setiap pertentangan di `doc/ASSUMPTIONS.md`.
 
-**Kanvas: 1280 px.** Layout mengikuti pola desktop di DESIGN §5.2: **sidebar tetap 260 px** (#16587B, ikon + teks 18 px, tidak bisa diciutkan) dan area konten krem (#F5EEDD) dengan lebar konten maksimal 1200 px dan padding 32 px. Item sidebar (urutan **tidak pernah berubah**): Beranda, Cari Warga, Catat Pemeriksaan (ditonjolkan sebagai tombol utama sidebar), Logbook Bulanan, Akun (+ Keluar). Header halaman: judul `h1` + aksi. Layar boleh tetap fungsional pada lebar lebih kecil, tetapi **jangan menghabiskan waktu mengoptimalkan mobile**.
+**Kanvas: desktop 1280 px.** Layout memakai **header navigasi atas (sticky), BUKAN sidebar**:
+- Header: tinggi sekitar 64 px, latar putih, border bawah 1 px `#E8DFC8`. Isi dari kiri ke kanan: logo + "CareLog"; tab navigasi; di kanan pengaturan ukuran teks ("Ukuran: A A+ A++") dan tombol kontras tinggi, kartu nama kader (membuka halaman akun), dan tombol "Keluar" (outline merah, ikon + teks).
+- Tab navigasi (urutan tidak pernah berubah): Dashboard Operasional (`/`), Pencarian & Registrasi (`/warga`), Pemeriksaan (`/warga?mode=periksa`), Logbook (`/logbook`). Tab aktif berlatar `#16587B` dengan teks putih, radius 12, tinggi minimal 48 px. Tab tidak aktif berteks `#12303F`.
+- Area konten: latar krem `#F5EEDD`, lebar maksimal 1200 px, padding horizontal 32 px, kartu putih di atasnya. Footer ringkas di bawah (nama aplikasi, deskripsi singkat, tautan "Panduan Bantuan Kader").
+- Pengaturan ukuran teks mengubah `font-size` root (100% / 112,5% / 125%) dan disimpan di localStorage. Tombol kontras tinggi menambah kelas pada `<html>`.
+- Tidak ada sidebar, bottom navigation, atau menu hamburger. Layar boleh tetap fungsional pada lebar lebih kecil, tetapi jangan menghabiskan waktu mengoptimalkan mobile.
 
 Aturan tak boleh dilanggar:
 - Body 18 px, teks minimum 16 px, pakai `rem`, tahan zoom 200%.
-- Tinggi tombol dan input 56 px (minimal 48 px di tabel), radius 12, jarak antar elemen yang bisa ditekan minimal 12 px.
+- Tinggi tombol dan input 56 px (minimal 48 px di tabel dan tab header), radius 12, jarak antar elemen yang bisa ditekan minimal 12 px.
 - Maksimal **satu tombol Primary** per layar. Teks tombol berupa kata kerja ("Simpan Data", "Cari Warga").
-- **Status = warna + ikon + teks**, tidak pernah warna saja. `#84B3CE` dilarang untuk teks dan ikon penting di atas putih.
-- Tidak ada menu hamburger, swipe, hover-only, long-press, ikon tanpa teks, poin/level/badge, animasi berulang. Transisi 150–250 ms dan hormati `prefers-reduced-motion`.
+- **Status = warna + ikon + teks**, tidak pernah warna saja. `#84B3CE` dilarang untuk teks dan ikon penting di atas putih. Label status hanya "✔ Terisi", "⚠ Perlu dicek ulang", "● Belum diukur", bukan label diagnosis seperti Normal/Rujukan.
+- Tidak ada hover-only, swipe, long-press, ikon tanpa teks, poin/level/badge, animasi berulang. Transisi 150–250 ms dan hormati `prefers-reduced-motion`.
 - Label input di atas field (bukan placeholder), `inputmode="numeric"` untuk NIK dan angka pemeriksaan, tanggal lewat date picker bawaan.
 - Pesan error menjelaskan apa yang salah dan cara memperbaikinya ("NIK harus 16 angka. Anda baru mengisi 14 angka.").
 - Pesan sukses (kartu hijau + ✔) tidak hilang sebelum 6 detik atau ditutup manual.
 - Dialog: judul + kalimat pendek + dua tombol (Primary di atas, Outline di bawah), misalnya "Simpan data pemeriksaan Budi?" → **Simpan** / **Periksa Lagi**.
 - Form panjang dibagi **stepper** dengan teks "Langkah 2 dari 3", tombol "Kembali" (Outline) dan "Lanjut" (Primary).
 - `lang="id"`, heading berurutan, `aria-describedby` untuk error, fokus terlihat (outline 3 px `#84B3CE`).
-- Microcopy: Beranda (bukan Dashboard), Simpan (bukan Submit), Riwayat (bukan History/Log), Keluar (bukan Logout).
+- Microcopy: Simpan (bukan Submit), Riwayat (bukan History/Log), Keluar (bukan Logout). Nama menu mengikuti Figma.
 
 # F. CARA KERJA YANG HARUS KAMU IKUTI
 
