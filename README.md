@@ -4,7 +4,7 @@
 
 **CareLog** adalah aplikasi web pencatatan pemeriksaan kesehatan Posyandu yang dirancang khusus untuk **Kader Posyandu RW 03, Kelurahan Made, Surabaya**. Sistem ini menggunakan pendekatan **profile-centric**: identitas warga disimpan sekali sebagai profil, sehingga setiap bulan kader cukup mencari profil warga dan mencatat data pemeriksaan bulan berjalan pada **Monthly Logbook**.
 
-Proyek ini dikembangkan sebagai proyek mini individu Studi Independen (Web UI/UX Development — Celerates) oleh mahasiswa D4 Manajemen Informatika, Universitas Negeri Surabaya (UNESA).
+Proyek ini dikembangkan oleh mahasiswa D4 Manajemen Informatika, Universitas Negeri Surabaya (UNESA), sebagai kolaborasi lintas divisi Studi Independen (Celerates): divisi Web UI/UX Development (aplikasi dan antarmuka) dan divisi Data Analyst & Business Intelligence (analisis data, ETL, dan dashboard).
 
 ---
 
@@ -270,4 +270,7 @@ Response (`201 Created`):
 
 ## 11. Kontributor
 
-- **Octavia** — Mahasiswa D4 Manajemen Informatika (UNESA) / Peserta Studi Independen Web UI/UX Development (Celerates) *(detail profil akan dilengkapi)*.
+## 11. Kontributor
+
+- **Octavia** — Peserta Studi Independen Web UI/UX Development (Celerates). Peran: perancangan UI/UX, frontend, backend, dan database aplikasi.
+- **Najwa Afina** — Peserta Studi Independen Data Analyst & Business Intelligence (Celerates). Peran: analisis data, ETL, dan dashboard untuk konteks pemantauan Posyandu *(dalam pengerjaan)*.
