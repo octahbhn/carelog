@@ -270,7 +270,5 @@ Response (`201 Created`):
 
 ## 11. Kontributor
 
-## 11. Kontributor
-
 - **Octavia** — Peserta Studi Independen Web UI/UX Development (Celerates). Peran: perancangan UI/UX, frontend, backend, dan database aplikasi.
 - **Najwa Afina** — Peserta Studi Independen Data Analyst & Business Intelligence (Celerates). Peran: analisis data, ETL, dan dashboard untuk konteks pemantauan Posyandu *(dalam pengerjaan)*.
