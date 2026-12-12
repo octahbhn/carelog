@@ -31,9 +31,9 @@ export function formatSelisihAngka(selisih, maxDesimal = 1) {
  * sedangkan kategori lainnya memakai format tahun (mis. "15 tahun", "66 tahun").
  */
 export function formatUmurRingkas(umurObj, kategori) {
-  if (!umurObj || umurObj.tahun === null) return '-';
+  if (!umurObj || umurObj.tahun === null || umurObj.tahun === undefined) return '-';
   if (kategori === 'bayi_balita' || umurObj.tahun < 5) {
-    return `${umurObj.totalBulan} bulan`;
+    return `${umurObj.totalBulan ?? umurObj.tahun * 12} bulan`;
   }
   return `${umurObj.tahun} tahun`;
 }
