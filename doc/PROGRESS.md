@@ -6,7 +6,7 @@
 
 ## 1. Fase dan Tugas yang Sedang Dikerjakan
 - **Fase saat ini:** Fase 3 — Pencarian Profil, Registrasi Warga, Profil Warga, dan Riwayat (`feat/fase-3-profil`).
-- **Tugas selesai baru saja:** Task 4 — Mengimplementasikan halaman pencarian & mode pemeriksaan pada `CariWargaPage.jsx` (`/warga` dan `/warga?mode=periksa`) dengan debounce 300 ms, filter 4 kategori + Semua, paginasi, serta seluruh state loading/kosong/tidak ditemukan/error.
+- **Tugas selesai baru saja:** Task 5 — Mengimplementasikan halaman registrasi warga baru `RegistrasiWargaPage.jsx` (`/warga/baru`) dengan stepper 3 langkah (`Identitas`, `Alamat`, `Ringkasan`), kartu 4 kategori, saran kategori otomatis dari umur (5–9 tahun manual), `nama_wali` kondisional Bayi/Balita, cek duplikasi NIK via `GET /warga?q=<nik>` + penanganan `409`, dialog konfirmasi, dan redirect sukses ke `/warga/:id`.
 
 ---
 
@@ -22,26 +22,27 @@
   - `KartuWarga.jsx`, `GrafikTrenWarga.jsx`, `ModalDetailPemeriksaan.jsx` dibuat dan terverifikasi build/lint/test.
 - **Fase 3 — Task 4:**
   - `client/src/pages/CariWargaPage.jsx` diimplementasikan untuk `/warga` dan `/warga?mode=periksa` beserta penyesuaian Figma di `doc/ASSUMPTIONS.md`.
+- **Fase 3 — Task 5:**
+  - `client/src/pages/RegistrasiWargaPage.jsx` diimplementasikan untuk `/warga/baru` beserta penyesuaian Figma di `doc/ASSUMPTIONS.md`.
 
 ---
 
 ## 3. Yang Belum Selesai
 - **Fase 3:**
-  - Task 5: `RegistrasiWargaPage.jsx` (`/warga/baru`).
   - Task 6: `ProfilWargaPage.jsx` (`/warga/:id`) & halaman sementara `PeriksaWargaPage.jsx` (`/warga/:id/periksa`).
   - Task 7: Seluruh unit test Fase 3, `vite build`, pembaruan `README.md`, `doc/ASSUMPTIONS.md`, `doc/BACKLOG.md`, serta checklist verifikasi manual & hitungan jumlah klik.
 
 ---
 
 ## 4. File yang Terakhir Diubah
-- `client/src/pages/CariWargaPage.jsx`
+- `client/src/pages/RegistrasiWargaPage.jsx`
 - `doc/ASSUMPTIONS.md`
 - `doc/PROGRESS.md`
 
 ---
 
 ## 5. Langkah Berikutnya
-- Mengerjakan **Task 5**: mengimplementasikan `RegistrasiWargaPage.jsx` (`/warga/baru`) dengan stepper 3 langkah, cek duplikasi NIK, dan saran kategori otomatis umur.
+- Mengerjakan **Task 6**: mengimplementasikan `ProfilWargaPage.jsx` (`/warga/:id`), halaman sementara `PeriksaWargaPage.jsx` (`/warga/:id/periksa`), dan memverifikasi tab aktif `HeaderNav`.
 
 ---
 
