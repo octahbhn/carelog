@@ -6,7 +6,7 @@
 
 ## 1. Fase dan Tugas yang Sedang Dikerjakan
 - **Fase saat ini:** Fase 3 — Pencarian Profil, Registrasi Warga, Profil Warga, dan Riwayat (`feat/fase-3-profil`).
-- **Tugas selesai baru saja:** Task 5 — Mengimplementasikan halaman registrasi warga baru `RegistrasiWargaPage.jsx` (`/warga/baru`) dengan stepper 3 langkah (`Identitas`, `Alamat`, `Ringkasan`), kartu 4 kategori, saran kategori otomatis dari umur (5–9 tahun manual), `nama_wali` kondisional Bayi/Balita, cek duplikasi NIK via `GET /warga?q=<nik>` + penanganan `409`, dialog konfirmasi, dan redirect sukses ke `/warga/:id`.
+- **Tugas selesai baru saja:** Task 6 — Mengimplementasikan `ProfilWargaPage.jsx` (`/warga/:id`) sesuai `DESIGN-CareLog (1).md` dan gaya komponen Figma, mengisi halaman sementara `PeriksaWargaPage.jsx` (`/warga/:id/periksa`), memverifikasi tab aktif `HeaderNav.jsx` di seluruh rute fase ini, dan mencatat susunan halaman Profil di `doc/ASSUMPTIONS.md`.
 
 ---
 
@@ -24,25 +24,28 @@
   - `client/src/pages/CariWargaPage.jsx` diimplementasikan untuk `/warga` dan `/warga?mode=periksa` beserta penyesuaian Figma di `doc/ASSUMPTIONS.md`.
 - **Fase 3 — Task 5:**
   - `client/src/pages/RegistrasiWargaPage.jsx` diimplementasikan untuk `/warga/baru` beserta penyesuaian Figma di `doc/ASSUMPTIONS.md`.
+- **Fase 3 — Task 6:**
+  - `client/src/pages/ProfilWargaPage.jsx` (`/warga/:id`): tombol kembali, kartu identitas + toggle NIK, satu tombol Primary dinamis (`Catat Pemeriksaan Bulan Ini` / `Lihat Pemeriksaan Bulan Ini`), ringkasan pemeriksaan terakhir (`36px`) + kalimat selisih, `GrafikTrenWarga`, riwayat per bulan dengan `ModalDetailPemeriksaan`, dan keadaan kosong.
+  - `client/src/pages/PeriksaWargaPage.jsx` (`/warga/:id/periksa`): halaman sementara dengan pesan fase berikutnya dan tombol kembali.
 
 ---
 
 ## 3. Yang Belum Selesai
 - **Fase 3:**
-  - Task 6: `ProfilWargaPage.jsx` (`/warga/:id`) & halaman sementara `PeriksaWargaPage.jsx` (`/warga/:id/periksa`).
-  - Task 7: Seluruh unit test Fase 3, `vite build`, pembaruan `README.md`, `doc/ASSUMPTIONS.md`, `doc/BACKLOG.md`, serta checklist verifikasi manual & hitungan jumlah klik.
+  - Task 7: Seluruh unit test Fase 3 (`KartuWarga`, alur pencarian mock API, validasi registrasi + duplikasi, tab aktif 5 rute), `vite build`, checklist verifikasi manual + hitungan klik, serta pembaruan `README.md`, `doc/ASSUMPTIONS.md`, `doc/BACKLOG.md`, dan `doc/PROGRESS.md`.
 
 ---
 
 ## 4. File yang Terakhir Diubah
-- `client/src/pages/RegistrasiWargaPage.jsx`
+- `client/src/pages/ProfilWargaPage.jsx`
+- `client/src/pages/PeriksaWargaPage.jsx`
 - `doc/ASSUMPTIONS.md`
 - `doc/PROGRESS.md`
 
 ---
 
 ## 5. Langkah Berikutnya
-- Mengerjakan **Task 6**: mengimplementasikan `ProfilWargaPage.jsx` (`/warga/:id`), halaman sementara `PeriksaWargaPage.jsx` (`/warga/:id/periksa`), dan memverifikasi tab aktif `HeaderNav`.
+- Mengerjakan **Task 7**: menambahkan test `KartuWarga`, pencarian, registrasi, dan 5 rute `HeaderNav`, menyusun checklist manual + hitungan klik, serta memperbarui dokumentasi final Fase 3.
 
 ---
 
