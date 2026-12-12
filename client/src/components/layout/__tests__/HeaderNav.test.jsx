@@ -38,6 +38,39 @@ describe('HeaderNav', () => {
     expect(links[1]).not.toHaveAttribute('aria-current', 'page');
   });
 
+  it.each([
+    ['/', 'Dashboard Operasional'],
+    ['/warga', 'Pencarian & Registrasi'],
+    ['/warga/baru', 'Pencarian & Registrasi'],
+    ['/warga/15', 'Pencarian & Registrasi'],
+    ['/warga?mode=periksa', 'Pemeriksaan'],
+    ['/warga/15/periksa', 'Pemeriksaan'],
+    ['/logbook', 'Logbook'],
+  ])('menandai tab aktif yang benar pada rute %s -> %s', (rute, tabAktif) => {
+    render(
+      <MemoryRouter initialEntries={[rute]}>
+        <HeaderNav user={{ nama: 'Lilis Suryani' }} onLogout={() => {}} />
+      </MemoryRouter>
+    );
+
+    const tabs = [
+      'Dashboard Operasional',
+      'Pencarian & Registrasi',
+      'Pemeriksaan',
+      'Logbook',
+    ];
+
+    tabs.forEach((namaTab) => {
+      const link = screen.getByRole('link', { name: namaTab });
+      if (namaTab === tabAktif) {
+        expect(link).toHaveAttribute('aria-current', 'page');
+        expect(link.className).toContain('bg-primary');
+      } else {
+        expect(link).not.toHaveAttribute('aria-current', 'page');
+      }
+    });
+  });
+
   it('mengubah ukuran font root dan menyimpan ke localStorage saat Ukuran A/A+/A++ ditekan', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
