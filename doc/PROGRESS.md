@@ -6,7 +6,7 @@
 
 ## 1. Fase dan Tugas yang Sedang Dikerjakan
 - **Fase saat ini:** Fase 3 — Pencarian Profil, Registrasi Warga, Profil Warga, dan Riwayat (`feat/fase-3-profil`).
-- **Tugas selesai baru saja:** Task 1 — Menyiapkan branch `feat/fase-3-profil`, memperbarui `GET /api/warga` & `GET /api/warga/:id` dengan field boolean `sudah_diperiksa_bulan_ini`, menyertakan `existingWarga` pada `409` `POST /api/warga`, serta menambahkan uji backend `server/tests/warga.test.js`.
+- **Tugas selesai baru saja:** Task 2 — Memverifikasi & menyempurnakan `useDebounce.js`, `umur.js`, `formatAngka.js`, `maskNik.js`, `wargaSlice.js`, `pemeriksaanSlice.js`, dan `app/store.js`, serta menambahkan unit test (`umur.test.js`, `formatAngka.test.js`, `maskNik.test.js`, `wargaSlice.test.js`) dan memverifikasi `vitest` (28/28 lulus) + `vite build`.
 
 ---
 
@@ -15,12 +15,14 @@
 - **Fase 3 — Task 1:**
   - `wargaController.js` & `errorHandler.js` diperbarui.
   - Uji backend `npm --prefix server test` (`server/tests/warga.test.js`) dijalankan dan lulus memverifikasi `sudah_diperiksa_bulan_ini` bertipe boolean.
+- **Fase 3 — Task 2:**
+  - `useDebounce.js`, `umur.js` (ditambah validasi tanggal kalender), `formatAngka.js`, `maskNik.js` (ditambah guard `null`/`undefined`), `wargaSlice.js` (params query bersih), `pemeriksaanSlice.js`, dan registrasinya di `app/store.js` diverifikasi sesuai spesifikasi & backend.
+  - Unit test Vitest (`10` file, `28` test lulus) termasuk `umur.test.js`, `formatAngka.test.js`, `maskNik.test.js`, dan `wargaSlice.test.js` (mock API), serta `vite build` lulus.
 
 ---
 
 ## 3. Yang Belum Selesai
 - **Fase 3:**
-  - Task 2: `useDebounce.js`, `umur.js`, `formatAngka.js`, `wargaSlice.js`, `pemeriksaanSlice.js`, dan registrasi di `store.js`.
   - Task 3: `KartuWarga.jsx`, `GrafikTrenWarga.jsx`, `ModalDetailPemeriksaan.jsx`.
   - Task 4: `CariWargaPage.jsx` (`/warga` & `?mode=periksa`).
   - Task 5: `RegistrasiWargaPage.jsx` (`/warga/baru`).
@@ -30,16 +32,20 @@
 ---
 
 ## 4. File yang Terakhir Diubah
-- `server/src/controllers/wargaController.js`
-- `server/src/middleware/errorHandler.js`
-- `server/package.json`
-- `server/tests/warga.test.js`
+- `client/src/utils/umur.js`
+- `client/src/utils/formatAngka.js`
+- `client/src/utils/maskNik.js`
+- `client/src/features/warga/wargaSlice.js`
+- `client/src/utils/__tests__/umur.test.js`
+- `client/src/utils/__tests__/formatAngka.test.js`
+- `client/src/utils/__tests__/maskNik.test.js`
+- `client/src/features/warga/__tests__/wargaSlice.test.js`
 - `doc/PROGRESS.md`
 
 ---
 
 ## 5. Langkah Berikutnya
-- Mengerjakan **Task 2**: menulis `useDebounce.js`, `umur.js`, `formatAngka.js`, `wargaSlice.js`, `pemeriksaanSlice.js`, mendaftarkannya ke `store.js`, memperbarui `doc/PROGRESS.md`, lalu commit.
+- Mengerjakan **Task 3**: membuat komponen `KartuWarga.jsx`, `GrafikTrenWarga.jsx` (Recharts), dan `ModalDetailPemeriksaan.jsx`.
 
 ---
 
