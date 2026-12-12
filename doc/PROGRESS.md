@@ -6,7 +6,7 @@
 
 ## 1. Fase dan Tugas yang Sedang Dikerjakan
 - **Fase saat ini:** Fase 3 — Pencarian Profil, Registrasi Warga, Profil Warga, dan Riwayat (`feat/fase-3-profil`).
-- **Tugas selesai baru saja:** Task 2 — Memverifikasi & menyempurnakan `useDebounce.js`, `umur.js`, `formatAngka.js`, `maskNik.js`, `wargaSlice.js`, `pemeriksaanSlice.js`, dan `app/store.js`, serta menambahkan unit test (`umur.test.js`, `formatAngka.test.js`, `maskNik.test.js`, `wargaSlice.test.js`) dan memverifikasi `vitest` (28/28 lulus) + `vite build`.
+- **Tugas selesai baru saja:** Task 3 — Membuat komponen domain `KartuWarga.jsx`, `GrafikTrenWarga.jsx` (Recharts), dan `ModalDetailPemeriksaan.jsx` sesuai desain `DESIGN-CareLog (1).md` dan Figma dalam cakupan MVP, mencatat penyesuaian Figma di `doc/ASSUMPTIONS.md`, serta memverifikasi `vitest`, `oxlint`, dan `vite build`.
 
 ---
 
@@ -18,12 +18,16 @@
 - **Fase 3 — Task 2:**
   - `useDebounce.js`, `umur.js` (ditambah validasi tanggal kalender), `formatAngka.js`, `maskNik.js` (ditambah guard `null`/`undefined`), `wargaSlice.js` (params query bersih), `pemeriksaanSlice.js`, dan registrasinya di `app/store.js` diverifikasi sesuai spesifikasi & backend.
   - Unit test Vitest (`10` file, `28` test lulus) termasuk `umur.test.js`, `formatAngka.test.js`, `maskNik.test.js`, dan `wargaSlice.test.js` (mock API), serta `vite build` lulus.
+- **Fase 3 — Task 3:**
+  - `client/src/components/warga/KartuWarga.jsx` (kartu dapat ditekan seluruhnya, NIK tersamarkan, umur, kategori, wali/RT-RW, chip status netral bulan ini).
+  - `client/src/components/warga/GrafikTrenWarga.jsx` (Recharts garis 3 px `#16587B`, titik besar, sumbu ≥ 16 px, 1 metrik per grafik, kalimat kesimpulan netral, toggle `"Lihat sebagai tabel"`).
+  - `client/src/components/pemeriksaan/ModalDetailPemeriksaan.jsx` (modal detail pemeriksaan dinamis sesuai kategori warga tanpa label diagnosis atau fitur di luar cakupan).
+  - `doc/ASSUMPTIONS.md` diperbarui dengan catatan penyesuaian Figma Task 3.
 
 ---
 
 ## 3. Yang Belum Selesai
 - **Fase 3:**
-  - Task 3: `KartuWarga.jsx`, `GrafikTrenWarga.jsx`, `ModalDetailPemeriksaan.jsx`.
   - Task 4: `CariWargaPage.jsx` (`/warga` & `?mode=periksa`).
   - Task 5: `RegistrasiWargaPage.jsx` (`/warga/baru`).
   - Task 6: `ProfilWargaPage.jsx` (`/warga/:id`) & halaman sementara `PeriksaWargaPage.jsx` (`/warga/:id/periksa`).
@@ -32,20 +36,16 @@
 ---
 
 ## 4. File yang Terakhir Diubah
-- `client/src/utils/umur.js`
-- `client/src/utils/formatAngka.js`
-- `client/src/utils/maskNik.js`
-- `client/src/features/warga/wargaSlice.js`
-- `client/src/utils/__tests__/umur.test.js`
-- `client/src/utils/__tests__/formatAngka.test.js`
-- `client/src/utils/__tests__/maskNik.test.js`
-- `client/src/features/warga/__tests__/wargaSlice.test.js`
+- `client/src/components/warga/KartuWarga.jsx`
+- `client/src/components/warga/GrafikTrenWarga.jsx`
+- `client/src/components/pemeriksaan/ModalDetailPemeriksaan.jsx`
+- `doc/ASSUMPTIONS.md`
 - `doc/PROGRESS.md`
 
 ---
 
 ## 5. Langkah Berikutnya
-- Mengerjakan **Task 3**: membuat komponen `KartuWarga.jsx`, `GrafikTrenWarga.jsx` (Recharts), dan `ModalDetailPemeriksaan.jsx`.
+- Mengerjakan **Task 4**: mengimplementasikan halaman pencarian `CariWargaPage.jsx` (`/warga` dan mode `?mode=periksa`).
 
 ---
 
