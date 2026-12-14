@@ -1,6 +1,6 @@
+
 import { createBrowserRouter } from 'react-router-dom';
 import RouteErrorFallback from '../ErrorBoundary';
-import ProtectedRoute from '../components/layout/ProtectedRoute';
 import RootLayout from '../layouts/RootLayout';
 import AkunPage from '../pages/AkunPage';
 import BerandaPage from '../pages/BerandaPage';
@@ -20,18 +20,12 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorFallback />,
   },
   {
-    // Halaman uji internal sementara untuk pemeriksaan komponen UI (dihapus di Fase 6)
     path: '/_komponen',
     element: <KomponenPreviewPage />,
-    errorElement: <RouteErrorFallback />,
   },
   {
     path: '/',
-    element: (
-      <ProtectedRoute>
-        <RootLayout />
-      </ProtectedRoute>
-    ),
+    element: <RootLayout />,
     errorElement: <RouteErrorFallback />,
     children: [
       { index: true, element: <BerandaPage /> },
@@ -47,7 +41,6 @@ export const router = createBrowserRouter([
   {
     path: '*',
     element: <NotFoundPage />,
-    errorElement: <RouteErrorFallback />,
   },
 ]);
 
