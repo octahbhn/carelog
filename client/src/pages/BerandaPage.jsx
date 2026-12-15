@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   Search,
   UserPlus,
 } from 'lucide-react';
@@ -33,6 +34,11 @@ const LABEL_KATEGORI = {
 };
 
 const PAGE_SIZE = 5;
+
+const DEFAULT_TABLEAU_EMBED_URL =
+  'https://public.tableau.com/shared/PGP6BWW8C?:showVizHome=no&:embed=true';
+const TABLEAU_EXTERNAL_URL =
+  'https://public.tableau.com/shared/PGP6BWW8C?:display_count=n&:origin=viz_share_link';
 
 function formatMetrikUtama(item) {
   const parts = [];
@@ -70,6 +76,11 @@ export function BerandaPage() {
 
   const [cari, setCari] = useState('');
   const [halaman, setHalaman] = useState(1);
+  const [tableauLoaded, setTableauLoaded] = useState(false);
+
+  const tableauEmbedUrl = (
+    import.meta.env.VITE_TABLEAU_URL ?? DEFAULT_TABLEAU_EMBED_URL
+  ).trim();
 
   const now = useMemo(() => new Date(), []);
   const bulan = now.getMonth() + 1;
@@ -457,6 +468,54 @@ export function BerandaPage() {
           </Kartu>
         </>
       ) : null}
+
+      {/* Tambahan di luar cakupan kader (atas kesepakatan pemilik proyek): Dashboard Tableau Public */}
+      <Kartu className="flex flex-col gap-4 p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-h2 font-semibold text-ink">
+              Prioritas Wilayah untuk Digitalisasi Posyandu
+            </h2>
+            <p className="text-caption text-ink-soft">
+              Dashboard ini memakai data publik BPS dan Kemenkes per kabupaten/kota Jawa Timur, bukan data warga CareLog.
+            </p>
+          </div>
+
+          <a
+            href={TABLEAU_EXTERNAL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 min-h-[48px] px-4 py-2 rounded-md border-2 border-primary bg-white text-primary hover:bg-primary-tint/50 text-caption font-semibold transition-colors shrink-0"
+          >
+            <span>Buka di tab baru</span>
+            <ExternalLink className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+          </a>
+        </div>
+
+        {!tableauEmbedUrl ? (
+          <KeadaanKosong
+            title="Dashboard Tableau belum tersedia"
+            description="Alamat embed dashboard Tableau belum dikonfigurasi, sehingga visualisasi wilayah belum dapat ditampilkan."
+          />
+        ) : (
+          <div className="flex flex-col gap-3">
+            {!tableauLoaded ? (
+              <Spinner label="Sedang memuat dashboard Tableau…" />
+            ) : null}
+
+            <div className="w-full rounded-md border border-cream-dark overflow-hidden bg-[#FBF8F0]">
+              <iframe
+                title="Prioritas Wilayah untuk Digitalisasi Posyandu"
+                src={tableauEmbedUrl}
+                onLoad={() => setTableauLoaded(true)}
+                className="w-full h-[780px] border-0 block"
+                loading="lazy"
+                allowFullScreen
+              />
+            </div>
+          </div>
+        )}
+      </Kartu>
     </div>
   );
 }
