@@ -42,6 +42,14 @@ export function hitungUmur(tanggalLahir, refDate = new Date()) {
 
   if (typeof tanggalLahir === 'string' && /^\d{4}-\d{2}-\d{2}/.test(tanggalLahir)) {
     const [y, m, d] = tanggalLahir.slice(0, 10).split('-').map(Number);
+    const cekTanggal = new Date(y, m - 1, d);
+    if (
+      cekTanggal.getFullYear() !== y ||
+      cekTanggal.getMonth() !== m - 1 ||
+      cekTanggal.getDate() !== d
+    ) {
+      return { tahun: null, bulan: null, totalBulan: null, label: '-' };
+    }
     tahunLahir = y;
     bulanLahir = m - 1;
     hariLahir = d;

@@ -23,11 +23,11 @@ CareLog menyelesaikan masalah ini melalui alur pencarian profil, validasi kewaja
 
 1. **Autentikasi Kader**: Login dan logout kader dengan rute privat berbasis JWT HTTP-only cookie (**selesai di Fase 1–2**: endpoint `/api/auth/*`, Axios interceptor 401, Redux `authSlice`, `ProtectedRoute`, dan `LoginPage` sesuai Figma).
 2. **Beranda Kader (Dashboard Operasional)**: Ringkasan bulan berjalan (total warga terdaftar + rincian 4 kategori, sudah diperiksa + persentase + bar progres, belum diperiksa + tautan belum hadir), tombol **Daftarkan Warga Baru** & **Cari Warga**, serta tabel 5 **Aktivitas Pemeriksaan Terkini** dengan pencarian dan paginasi (**selesai di Fase 2**).
-3. **Cari Warga**: Pencarian global NIK atau nama, filter kategori, paginasi, hasil berupa kartu, dan tombol **Tambah Warga Baru** (**API selesai**, UI akan dilengkapi).
-4. **Registrasi Warga Baru**: Input identitas sekali dengan cek duplikasi NIK (`409`) dan saran kategori otomatis berdasarkan umur (**API selesai**, UI akan dilengkapi).
-5. **Profil Warga**: Penyamaran NIK dengan tombol **Tampilkan**, umur otomatis, ringkasan terakhir, riwayat pemeriksaan, dan grafik tren sederhana (**API selesai**, UI akan dilengkapi).
-6. **Form Monthly Logbook (Stepper)**: Form bertahap dinamis per kategori (Bayi/Balita, Remaja, Usia Produktif, Lansia) dengan validasi batas kewajaran input, peringatan perubahan besar dari bulan lalu, dan dialog konfirmasi (**validasi & API selesai**, UI akan dilengkapi).
-7. **Logbook Bulanan**: Filter bulan, tahun, dan kategori; daftar warga sudah diperiksa; daftar warga belum hadir; serta grafik capaian 1 tahun kalender (**API selesai**, UI akan dilengkapi).
+3. **Cari Warga**: Pencarian global NIK atau nama dengan debounce 300 ms, filter 4 kategori + Semua, paginasi, kartu hasil yang bisa ditekan seluruhnya (`KartuWarga`), tombol **Daftarkan Warga Baru** / **Tambah Warga Baru** bila tidak ditemukan, serta mode `?mode=periksa` (**selesai di Fase 3**).
+4. **Registrasi Warga Baru**: Stepper 3 langkah (`Identitas`, `Alamat`, `Ringkasan`), input identitas sekali dengan cek duplikasi NIK (`GET /api/warga?q=<nik>` + penanganan `409`), saran kategori otomatis berdasarkan umur (5–9 tahun manual), `nama_wali` khusus Bayi/Balita, dan dialog konfirmasi (**selesai di Fase 3**).
+5. **Profil Warga**: Penyamaran NIK dengan tombol **Tampilkan NIK** / **Sembunyikan NIK**, umur otomatis, tombol aksi dinamis bulan ini, ringkasan pemeriksaan terakhir (`36px` + kalimat selisih), riwayat per bulan dengan modal detail (`ModalDetailPemeriksaan`), serta grafik tren Recharts 1 ukuran per grafik + kalimat kesimpulan + tabel alternatif (**selesai di Fase 3**).
+6. **Form Monthly Logbook (Stepper)**: Form bertahap dinamis per kategori (Bayi/Balita, Remaja, Usia Produktif, Lansia) dengan validasi batas kewajaran input, peringatan perubahan besar dari bulan lalu, dan dialog konfirmasi (**validasi & API selesai**, UI akan dilengkapi di Fase 4).
+7. **Logbook Bulanan**: Filter bulan, tahun, dan kategori; daftar warga sudah diperiksa; daftar warga belum hadir; serta grafik capaian 1 tahun kalender (**API selesai**, UI akan dilengkapi di Fase 4).
 
 > Rincian backlog lengkap tersedia di [doc/BACKLOG.md](./doc/BACKLOG.md).
 
@@ -91,6 +91,16 @@ CareLog menyelesaikan masalah ini melalui alur pencarian profil, validasi kewaja
      npm run dev
      ```
 6. Buka `http://localhost:5000/api/health` untuk memeriksa backend dan `http://localhost:5173` untuk frontend. Pengujian API manual dapat dijalankan lewat [server/requests.http](./server/requests.http).
+7. **Menjalankan pengujian otomatis & lint:**
+   ```bash
+   # Uji backend (Node test runner)
+   npm --prefix server test
+
+   # Uji frontend (Vitest + React Testing Library), lint, dan build
+   npm --prefix client test -- --run
+   npm --prefix client run lint
+   npm --prefix client run build
+   ```
 
 ---
 
@@ -98,7 +108,7 @@ CareLog menyelesaikan masalah ini melalui alur pencarian profil, validasi kewaja
 
 ```text
 care_log/
-├── doc/                      (PRD, DESIGN-CareLog, figma/, research/, BACKLOG.md, ASSUMPTIONS.md)
+├── doc/                      (PRD, DESIGN-CareLog, figma/, research/, BACKLOG.md, ASSUMPTIONS.md, PROGRESS.md)
 ├── server/
 │   ├── src/
 │   │   ├── config/           (env.js)
