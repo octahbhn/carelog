@@ -1,34 +1,39 @@
+import { Suspense, createElement } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import RouteErrorFallback from '../ErrorBoundary';
+import PageLoadingFallback from '../components/layout/PageLoadingFallback';
 import ProtectedRoute from '../components/layout/ProtectedRoute';
 import RootLayout from '../layouts/RootLayout';
-import AkunPage from '../pages/AkunPage';
-import BerandaPage from '../pages/BerandaPage';
-import CariWargaPage from '../pages/CariWargaPage';
-import KomponenPreviewPage from '../pages/KomponenPreviewPage';
-import LogbookPage from '../pages/LogbookPage';
-import LoginPage from '../pages/LoginPage';
-import NotFoundPage from '../pages/NotFoundPage';
-import PeriksaWargaPage from '../pages/PeriksaWargaPage';
-import ProfilWargaPage from '../pages/ProfilWargaPage';
-import RegisterPage from '../pages/RegisterPage';
-import RegistrasiWargaPage from '../pages/RegistrasiWargaPage';
+import {
+  AkunPage,
+  BerandaPage,
+  CariWargaPage,
+  LogbookPage,
+  LoginPage,
+  NotFoundPage,
+  PeriksaWargaPage,
+  ProfilWargaPage,
+  RegisterPage,
+  RegistrasiWargaPage,
+} from './lazyPages';
 
-export const router = createBrowserRouter([
+function withSuspense(Component, fullScreen = false) {
+  return (
+    <Suspense fallback={<PageLoadingFallback fullScreen={fullScreen} />}>
+      {createElement(Component)}
+    </Suspense>
+  );
+}
+
+export const routes = [
   {
     path: '/login',
-    element: <LoginPage />,
+    element: withSuspense(LoginPage, true),
     errorElement: <RouteErrorFallback />,
   },
   {
     path: '/register',
-    element: <RegisterPage />,
-    errorElement: <RouteErrorFallback />,
-  },
-  {
-    // Halaman uji internal sementara untuk pemeriksaan komponen UI (dihapus di Fase 6)
-    path: '/_komponen',
-    element: <KomponenPreviewPage />,
+    element: withSuspense(RegisterPage, true),
     errorElement: <RouteErrorFallback />,
   },
   {
@@ -40,21 +45,23 @@ export const router = createBrowserRouter([
     ),
     errorElement: <RouteErrorFallback />,
     children: [
-      { index: true, element: <BerandaPage /> },
-      { path: 'warga', element: <CariWargaPage /> },
-      { path: 'warga/baru', element: <RegistrasiWargaPage /> },
-      { path: 'warga/:id', element: <ProfilWargaPage /> },
-      { path: 'warga/:id/periksa', element: <PeriksaWargaPage /> },
-      { path: 'logbook', element: <LogbookPage /> },
-      { path: 'akun', element: <AkunPage /> },
-      { path: '*', element: <NotFoundPage /> },
+      { index: true, element: withSuspense(BerandaPage) },
+      { path: 'warga', element: withSuspense(CariWargaPage) },
+      { path: 'warga/baru', element: withSuspense(RegistrasiWargaPage) },
+      { path: 'warga/:id', element: withSuspense(ProfilWargaPage) },
+      { path: 'warga/:id/periksa', element: withSuspense(PeriksaWargaPage) },
+      { path: 'logbook', element: withSuspense(LogbookPage) },
+      { path: 'akun', element: withSuspense(AkunPage) },
+      { path: '*', element: withSuspense(NotFoundPage) },
     ],
   },
   {
     path: '*',
-    element: <NotFoundPage />,
+    element: withSuspense(NotFoundPage, true),
     errorElement: <RouteErrorFallback />,
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);
 
 export default router;
