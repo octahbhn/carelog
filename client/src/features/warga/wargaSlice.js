@@ -21,9 +21,10 @@ export const fetchWarga = createAsyncThunk(
   'warga/fetchWarga',
   async ({ q = '', kategori = '', page = 1, limit = 10 } = {}, { rejectWithValue }) => {
     try {
-      const response = await api.get('/warga', {
-        params: { q, kategori, page, limit },
-      });
+      const params = { page, limit };
+      if (q) params.q = q;
+      if (kategori) params.kategori = kategori;
+      const response = await api.get('/warga', { params });
       return response.data;
     } catch (err) {
       return rejectWithValue(
