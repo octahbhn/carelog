@@ -8,7 +8,6 @@ import {
   Baby,
   Check,
   ClipboardCheck,
-  Info,
   Save,
   User,
   Users,
@@ -56,138 +55,17 @@ const IKON_KATEGORI = {
   lansia: User,
 };
 
-const DEMO_WARGA_PERIKSA = {
-  1: {
-    id: 1,
-    nik: '3578010101850001',
-    nama: 'Agus Setiawan',
-    jenis_kelamin: 'L',
-    tanggal_lahir: '1985-01-01',
-    kategori: 'usia_produktif',
-    alamat: 'Jl. Made Raya No. 10',
-    rt: 1,
-    rw: 3,
-    nama_wali: null,
-    sudah_diperiksa_bulan_ini: false,
-    pemeriksaan_terakhir: { bb: 61.5, tb: 160.5, sistolik: 118, diastolik: 78 },
-  },
-  3: {
-    id: 3,
-    nik: '3578010301220003',
-    nama: 'Nadia Putri',
-    jenis_kelamin: 'P',
-    tanggal_lahir: '2022-10-01',
-    kategori: 'bayi_balita',
-    alamat: 'Jl. Made Selatan No. 9',
-    rt: 1,
-    rw: 3,
-    nama_wali: 'Ibu Maya',
-    sudah_diperiksa_bulan_ini: false,
-    pemeriksaan_terakhir: { bb: 12.1, tb: 87.0, lingkar_kepala: 47.8, lila: 15.0 },
-  },
-  4: {
-    id: 4,
-    nik: '3578010403100004',
-    nama: 'Dimas Pratama',
-    jenis_kelamin: 'L',
-    tanggal_lahir: '2010-03-04',
-    kategori: 'remaja',
-    alamat: 'Jl. Made Timur No. 7',
-    rt: 3,
-    rw: 3,
-    nama_wali: null,
-    sudah_diperiksa_bulan_ini: false,
-    pemeriksaan_terakhir: { bb: 47.5, tb: 157.5, lingkar_pinggang: 68.0, lila: 23.0 },
-  },
-  6: {
-    id: 6,
-    nik: '3578010605240006',
-    nama: 'Arka Pratama Putra',
-    jenis_kelamin: 'L',
-    tanggal_lahir: '2024-05-12',
-    kategori: 'bayi_balita',
-    alamat: 'Jl. Made Barat No. 4',
-    rt: 1,
-    rw: 3,
-    nama_wali: 'Ibu Rina Kusuma',
-    sudah_diperiksa_bulan_ini: false,
-    pemeriksaan_terakhir: { bb: 11.4, tb: 84.0, lingkar_kepala: 47.2, lila: 15.2 },
-  },
-  7: {
-    id: 7,
-    nik: '3578010709110007',
-    nama: 'Ayu Lestari',
-    jenis_kelamin: 'P',
-    tanggal_lahir: '2011-09-09',
-    kategori: 'remaja',
-    alamat: 'Jl. Made Selatan No. 15',
-    rt: 2,
-    rw: 3,
-    nama_wali: null,
-    sudah_diperiksa_bulan_ini: false,
-    pemeriksaan_terakhir: null,
-  },
-  8: {
-    id: 8,
-    nik: '3578010804880008',
-    nama: 'Dwi Prasetyo',
-    jenis_kelamin: 'L',
-    tanggal_lahir: '1988-04-12',
-    kategori: 'usia_produktif',
-    alamat: 'Jl. Made Tengah No. 11',
-    rt: 3,
-    rw: 3,
-    nama_wali: null,
-    sudah_diperiksa_bulan_ini: false,
-    pemeriksaan_terakhir: { bb: 72.0, tb: 170.0, sistolik: 120, diastolik: 80 },
-  },
-  9: {
-    id: 9,
-    nik: '3578010902580009',
-    nama: 'Mbah Karso',
-    jenis_kelamin: 'L',
-    tanggal_lahir: '1958-02-14',
-    kategori: 'lansia',
-    alamat: 'Jl. Made Utara No. 8',
-    rt: 4,
-    rw: 3,
-    nama_wali: null,
-    sudah_diperiksa_bulan_ini: false,
-    pemeriksaan_terakhir: { bb: 54.0, tb: 162.0, sistolik: 130, diastolik: 82 },
-  },
-};
-
-function getDemoWarga(id) {
-  const numId = Number(id);
-  const base = DEMO_WARGA_PERIKSA[numId] || {
-    id: Number.isFinite(numId) && numId > 0 ? numId : 1,
-    nik: '3578010101900099',
-    nama: `Warga Demo #${id}`,
-    jenis_kelamin: 'P',
-    tanggal_lahir: '1990-05-10',
-    kategori: 'usia_produktif',
-    alamat: 'Jl. Made RW 03',
-    rt: 1,
-    rw: 3,
-    nama_wali: null,
-    sudah_diperiksa_bulan_ini: false,
-    pemeriksaan_terakhir: null,
-  };
-  return {
-    ...base,
-    umur: hitungUmur(base.tanggal_lahir),
-  };
-}
-
 function getTodayInfo() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = now.getMonth() + 1;
-  const d = String(now.getDate()).padStart(2, '0');
+  const todayIso = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
   return {
-    todayIso: `${y}-${String(m).padStart(2, '0')}-${d}`,
-    bulan: m,
-    tahun: y,
+    todayIso,
+    bulan: Number(todayIso.slice(5, 7)),
+    tahun: Number(todayIso.slice(0, 4)),
   };
 }
 
@@ -290,7 +168,6 @@ export function PeriksaWargaPage() {
     loading: true,
     warga: null,
     error: null,
-    isDemo: false,
   });
   const [konfirmasiBuka, setKonfirmasiBuka] = useState(false);
   const [submitError, setSubmitError] = useState(null);
@@ -309,28 +186,16 @@ export function PeriksaWargaPage() {
           loading: false,
           warga: res.data?.warga || null,
           error: null,
-          isDemo: false,
         });
       })
       .catch((err) => {
         if (ignore) return;
-        const status = err?.response?.status;
-        if (status === 400 || status === 404) {
-          setWargaState({
-            loading: false,
-            warga: null,
-            error:
-              err?.response?.data?.message || 'Data warga tidak ditemukan.',
-            isDemo: false,
-          });
-          return;
-        }
-        // Fallback mode demo jika server/database offline
         setWargaState({
           loading: false,
-          warga: getDemoWarga(id),
-          error: null,
-          isDemo: true,
+          warga: null,
+          error:
+            err?.response?.data?.message ||
+            'Gagal memuat data warga dari server. Periksa koneksi Anda dan coba lagi.',
         });
       });
 
@@ -413,7 +278,6 @@ export function PeriksaWargaPage() {
           data: hasil.data || payload,
           message: hasil.message,
           warnings: semuaPeringatan,
-          isDemo: hasil.isDemoFallback,
           statusNetral: perluCekUlang ? 'perhatian' : 'sukses',
         },
       });
@@ -617,46 +481,30 @@ export function PeriksaWargaPage() {
           </div>
         </div>
 
-        {wargaState.isDemo ? (
-          <div className="rounded-md bg-primary-tint/60 border border-primary/20 px-4 py-3 flex items-start gap-3">
-            <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" strokeWidth={2.25} aria-hidden="true" />
-            <p className="text-caption text-ink">
-              Mode pratinjau demo: identitas warga dimuat dari data demo karena koneksi server tidak tersedia.
-            </p>
-          </div>
-        ) : null}
-
-        {warga.sudah_diperiksa_bulan_ini ? (
-          <div
-            role="status"
-            className="rounded-md bg-warning-bg border border-warning/40 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-          >
-            <p className="text-caption text-ink font-medium">
-              Warga ini sudah memiliki catatan pemeriksaan untuk bulan {periodeLabel}. Satu warga hanya dapat memiliki satu catatan per bulan.
-            </p>
-            <Button
-              variant="outline"
-              size="compact"
-              onClick={() => navigate(`/warga/${warga.id}`)}
-              className="shrink-0"
-            >
-              Lihat di Profil
-            </Button>
-          </div>
-        ) : null}
-
         <Stepper steps={LANGKAH_PERIKSA} currentStep={state.step} />
       </Kartu>
 
       {submitError ? (
-        <PesanError
-          title="Gagal Menyimpan Pemeriksaan"
-          message={
-            submitError.message ||
-            'Terjadi kesalahan saat menyimpan data pemeriksaan.'
-          }
-          errors={submitError.errors}
-        />
+        <div className="flex flex-col gap-3">
+          <PesanError
+            title="Gagal Menyimpan Pemeriksaan"
+            message={
+              submitError.message ||
+              'Terjadi kesalahan saat menyimpan data pemeriksaan.'
+            }
+            errors={submitError.errors}
+          />
+          {submitError.status === 409 ? (
+            <div>
+              <Button
+                variant="outline"
+                onClick={() => navigate(`/warga/${warga.id}`)}
+              >
+                Lihat Pemeriksaan Bulan Ini
+              </Button>
+            </div>
+          ) : null}
+        </div>
       ) : null}
 
       {/* LANGKAH 1: KONFIRMASI IDENTITAS */}

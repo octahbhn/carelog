@@ -76,6 +76,18 @@ function isValidIsoDate(dateStr) {
 }
 
 /**
+ * Mengembalikan tanggal hari ini (YYYY-MM-DD) menurut zona waktu lokal Indonesia (Asia/Jakarta).
+ */
+export function getTodayWibIso(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}
+
+/**
  * Validasi input registrasi warga baru.
  */
 export function validasiWarga(payload = {}) {
@@ -109,7 +121,7 @@ export function validasiWarga(payload = {}) {
   if (!isValidIsoDate(tanggal_lahir)) {
     errors.tanggal_lahir = 'Tanggal lahir wajib diisi dengan format YYYY-MM-DD yang valid.';
   } else {
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayIso = getTodayWibIso();
     if (tanggal_lahir > todayIso) {
       errors.tanggal_lahir = 'Tanggal lahir tidak boleh melebihi tanggal hari ini.';
     }
@@ -167,7 +179,12 @@ export function validasiWarga(payload = {}) {
  * - Field wajib harus terisi.
  * - Field yang bukan milik kategori harus bernilai null (ditolak jika dikirim nilai non-null).
  */
-export function validasiPemeriksaan(kategori, payload = {}, isUpdate = false) {
+export function validasiPemeriksaan(
+  kategori,
+  payload = {},
+  isUpdate = false,
+  todayWibIso = getTodayWibIso()
+) {
   const errors = {};
 
   if (!KATEGORI_VALID.includes(kategori)) {
@@ -178,32 +195,46 @@ export function validasiPemeriksaan(kategori, payload = {}, isUpdate = false) {
     };
   }
 
-  // Validasi periode & tanggal (wajib saat POST, opsional namun harus valid jika dikirim saat PUT)
+  // Validasi tanggal & penurunan periode dari tanggal_periksa untuk POST baru
   let periode_bulan = payload.periode_bulan;
   let periode_tahun = payload.periode_tahun;
-  let tanggal_periksa = payload.tanggal_periksa;
-
-  if (!isUpdate || periode_bulan !== undefined) {
-    const bulanNum = Number(periode_bulan);
-    if (!Number.isInteger(bulanNum) || bulanNum < 1 || bulanNum > 12) {
-      errors.periode_bulan = 'Periode bulan harus angka bulat antara 1 sampai 12.';
-    } else {
-      periode_bulan = bulanNum;
-    }
-  }
-
-  if (!isUpdate || periode_tahun !== undefined) {
-    const tahunNum = Number(periode_tahun);
-    if (!Number.isInteger(tahunNum) || tahunNum < 2020 || tahunNum > 2100) {
-      errors.periode_tahun = 'Periode tahun harus angka bulat antara 2020 sampai 2100.';
-    } else {
-      periode_tahun = tahunNum;
-    }
-  }
+  const tanggal_periksa =
+    typeof payload.tanggal_periksa === 'string'
+      ? payload.tanggal_periksa.trim()
+      : payload.tanggal_periksa;
 
   if (!isUpdate || tanggal_periksa !== undefined) {
     if (!isValidIsoDate(tanggal_periksa)) {
       errors.tanggal_periksa = 'Tanggal periksa wajib diisi dengan format YYYY-MM-DD.';
+    } else if (tanggal_periksa > todayWibIso) {
+      errors.tanggal_periksa = 'Tanggal periksa tidak boleh melebihi tanggal hari ini.';
+    } else if (!isUpdate && tanggal_periksa.slice(0, 7) !== todayWibIso.slice(0, 7)) {
+      errors.tanggal_periksa = 'Tanggal pemeriksaan baru harus berada pada bulan berjalan saat ini.';
+    }
+  }
+
+  if (!isUpdate) {
+    if (isValidIsoDate(tanggal_periksa)) {
+      periode_bulan = Number(tanggal_periksa.slice(5, 7));
+      periode_tahun = Number(tanggal_periksa.slice(0, 4));
+    }
+  } else {
+    if (periode_bulan !== undefined) {
+      const bulanNum = Number(periode_bulan);
+      if (!Number.isInteger(bulanNum) || bulanNum < 1 || bulanNum > 12) {
+        errors.periode_bulan = 'Periode bulan harus angka bulat antara 1 sampai 12.';
+      } else {
+        periode_bulan = bulanNum;
+      }
+    }
+
+    if (periode_tahun !== undefined) {
+      const tahunNum = Number(periode_tahun);
+      if (!Number.isInteger(tahunNum) || tahunNum < 2020 || tahunNum > 2100) {
+        errors.periode_tahun = 'Periode tahun harus angka bulat antara 2020 sampai 2100.';
+      } else {
+        periode_tahun = tahunNum;
+      }
     }
   }
 
@@ -351,3 +382,101 @@ export function deteksiPeringatanPerubahan(kategori, saatIni, sebelumnya) {
 
   return warnings;
 }
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Validasi input registrasi akun Kader mandiri (tanpa membaca role dari client).
+ */
+export function validasiRegistrasiKader(payload = {}) {
+  const errors = {};
+  const nama = typeof payload.nama === 'string' ? payload.nama.trim() : '';
+  const emailRaw = typeof payload.email === 'string' ? payload.email.trim() : '';
+  const email = emailRaw.toLowerCase();
+  const posyandu = typeof payload.posyandu === 'string' ? payload.posyandu.trim() : '';
+  const kodeRegistrasi =
+    typeof payload.kode_registrasi === 'string' ? payload.kode_registrasi.trim() : '';
+  const password = typeof payload.password === 'string' ? payload.password : '';
+  const konfirmasiPassword =
+    typeof payload.konfirmasi_password === 'string' ? payload.konfirmasi_password : '';
+
+  if (!nama) {
+    errors.nama = 'Nama lengkap wajib diisi.';
+  } else if (nama.length > 80) {
+    errors.nama = 'Nama lengkap maksimal 80 karakter.';
+  }
+
+  if (!email) {
+    errors.email = 'Alamat email wajib diisi.';
+  } else if (email.length > 120) {
+    errors.email = 'Alamat email maksimal 120 karakter.';
+  } else if (!EMAIL_REGEX.test(email)) {
+    errors.email = 'Format email tidak valid. Contoh: nama@posyandu.id.';
+  }
+
+  if (!posyandu) {
+    errors.posyandu = 'Nama wilayah Posyandu wajib diisi.';
+  } else if (posyandu.length > 80) {
+    errors.posyandu = 'Nama wilayah Posyandu maksimal 80 karakter.';
+  }
+
+  if (!kodeRegistrasi) {
+    errors.kode_registrasi = 'Kode registrasi Posyandu wajib diisi.';
+  }
+
+  if (!password) {
+    errors.password = 'Kata sandi wajib diisi.';
+  } else if (password.length < 8) {
+    errors.password = 'Kata sandi minimal 8 karakter.';
+  } else if (password.length > 72) {
+    errors.password = 'Kata sandi maksimal 72 karakter.';
+  }
+
+  if (!konfirmasiPassword) {
+    errors.konfirmasi_password = 'Konfirmasi kata sandi wajib diisi.';
+  } else if (password && konfirmasiPassword !== password) {
+    errors.konfirmasi_password = 'Konfirmasi kata sandi tidak cocok dengan kata sandi.';
+  }
+
+  return {
+    valid: Object.keys(errors).length === 0,
+    errors,
+    data: {
+      nama,
+      email,
+      posyandu,
+      kode_registrasi: kodeRegistrasi,
+      password,
+    },
+  };
+}
+
+/**
+ * Validasi input login Kader berbasis email dan kata sandi.
+ */
+export function validasiLoginKader(payload = {}) {
+  const errors = {};
+  const emailRaw = typeof payload.email === 'string' ? payload.email.trim() : '';
+  const email = emailRaw.toLowerCase();
+  const password = typeof payload.password === 'string' ? payload.password : '';
+
+  if (!email) {
+    errors.email = 'Alamat email wajib diisi.';
+  } else if (!EMAIL_REGEX.test(email)) {
+    errors.email = 'Format email tidak valid. Contoh: nama@posyandu.id.';
+  }
+
+  if (!password) {
+    errors.password = 'Kata sandi wajib diisi.';
+  }
+
+  return {
+    valid: Object.keys(errors).length === 0,
+    errors,
+    data: {
+      email,
+      password,
+    },
+  };
+}
+

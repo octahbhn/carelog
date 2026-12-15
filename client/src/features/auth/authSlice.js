@@ -15,7 +15,7 @@ function extractErrorPayload(err, fallbackMessage) {
   };
 }
 
-// Login kader menggunakan username & password; token disimpan otomatis oleh browser di HTTP-only cookie
+// Login kader menggunakan email & password; token disimpan otomatis oleh browser di HTTP-only cookie
 export const loginUser = createAsyncThunk(
   'auth/loginUser',
   async (credentials, { rejectWithValue }) => {
@@ -24,7 +24,22 @@ export const loginUser = createAsyncThunk(
       return response.data.user;
     } catch (err) {
       return rejectWithValue(
-        extractErrorPayload(err, 'Gagal masuk. Periksa kembali nama pengguna dan kata sandi.')
+        extractErrorPayload(err, 'Gagal masuk. Periksa kembali email dan kata sandi.')
+      );
+    }
+  }
+);
+
+// Registrasi mandiri akun kader (role selalu ditetapkan sebagai kader oleh backend)
+export const registerUser = createAsyncThunk(
+  'auth/registerUser',
+  async (payload, { rejectWithValue }) => {
+    try {
+      const response = await api.post('/auth/register', payload);
+      return response.data.user;
+    } catch (err) {
+      return rejectWithValue(
+        extractErrorPayload(err, 'Gagal mendaftarkan akun kader. Periksa kembali isian Anda.')
       );
     }
   }
@@ -94,6 +109,24 @@ const authSlice = createSlice({
         state.status = 'failed';
         state.error = action.payload || {
           message: 'Gagal masuk. Silakan coba lagi.',
+          errors: {},
+        };
+      })
+      // Register mandiri kader
+      .addCase(registerUser.pending, (state) => {
+        state.status = 'loading';
+        state.error = null;
+      })
+      .addCase(registerUser.fulfilled, (state, action) => {
+        state.status = 'succeeded';
+        state.user = action.payload;
+        state.initialized = true;
+        state.error = null;
+      })
+      .addCase(registerUser.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload || {
+          message: 'Gagal mendaftarkan akun. Silakan coba lagi.',
           errors: {},
         };
       })

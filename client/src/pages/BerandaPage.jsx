@@ -24,6 +24,7 @@ import {
   formatTanggalSingkat,
   formatWaktuJam,
 } from '../utils/formatTanggal';
+import { formatAngkaId } from '../utils/formatAngka';
 import { maskNik } from '../utils/maskNik';
 
 const LABEL_KATEGORI = {
@@ -42,19 +43,19 @@ const TABLEAU_EXTERNAL_URL =
 
 function formatMetrikUtama(item) {
   const parts = [];
-  if (item.bb !== null && item.bb !== undefined) parts.push(`BB: ${item.bb} kg`);
-  if (item.tb !== null && item.tb !== undefined) parts.push(`TB: ${item.tb} cm`);
+  if (item.bb !== null && item.bb !== undefined) parts.push(`BB: ${formatAngkaId(item.bb)} kg`);
+  if (item.tb !== null && item.tb !== undefined) parts.push(`TB: ${formatAngkaId(item.tb)} cm`);
   if (item.sistolik !== null && item.diastolik !== null) {
     parts.push(`TD: ${item.sistolik}/${item.diastolik} mmHg`);
   }
   if (item.lingkar_kepala !== null && item.lingkar_kepala !== undefined) {
-    parts.push(`LK: ${item.lingkar_kepala} cm`);
+    parts.push(`LK: ${formatAngkaId(item.lingkar_kepala)} cm`);
   }
   if (item.lingkar_pinggang !== null && item.lingkar_pinggang !== undefined) {
-    parts.push(`LP: ${item.lingkar_pinggang} cm`);
+    parts.push(`LP: ${formatAngkaId(item.lingkar_pinggang)} cm`);
   }
   if (item.lila !== null && item.lila !== undefined) {
-    parts.push(`LiLA: ${item.lila} cm`);
+    parts.push(`LiLA: ${formatAngkaId(item.lila)} cm`);
   }
   return parts;
 }
@@ -82,9 +83,14 @@ export function BerandaPage() {
     import.meta.env.VITE_TABLEAU_URL ?? DEFAULT_TABLEAU_EMBED_URL
   ).trim();
 
-  const now = useMemo(() => new Date(), []);
-  const bulan = now.getMonth() + 1;
-  const tahun = now.getFullYear();
+  const [periodeBerjalan] = useState(() => {
+    const now = new Date();
+    return {
+      bulan: now.getMonth() + 1,
+      tahun: now.getFullYear(),
+    };
+  });
+  const { bulan, tahun } = periodeBerjalan;
 
   const muatUlang = () => {
     dispatch(fetchDashboardRingkasan({ bulan, tahun }));

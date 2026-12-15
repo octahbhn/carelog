@@ -134,7 +134,10 @@ export async function createPemeriksaan(req, res, next) {
 
     return res.status(201).json({
       message: 'Data pemeriksaan berhasil disimpan.',
-      data: formatPemeriksaanRow(insertRes.rows[0]),
+      data: {
+        ...formatPemeriksaanRow(insertRes.rows[0]),
+        kader_nama: req.user.nama,
+      },
       warnings,
     });
   } catch (err) {

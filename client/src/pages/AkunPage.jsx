@@ -36,14 +36,18 @@ export function AkunPage() {
 
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-body">
           <div>
-            <dt className="text-caption text-ink-soft">Nama Pengguna</dt>
-            <dd className="font-semibold text-ink">{user?.username || '-'}</dd>
+            <dt className="text-caption text-ink-soft">Email</dt>
+            <dd className="font-semibold text-ink">{user?.email || '-'}</dd>
           </div>
           <div>
             <dt className="text-caption text-ink-soft">Peran</dt>
             <dd className="font-semibold text-ink capitalize">{user?.role || 'kader'}</dd>
           </div>
-          <div className="sm:col-span-2">
+          <div>
+            <dt className="text-caption text-ink-soft">Nama Pengguna</dt>
+            <dd className="font-semibold text-ink">{user?.username || '-'}</dd>
+          </div>
+          <div>
             <dt className="text-caption text-ink-soft">Wilayah Posyandu</dt>
             <dd className="font-semibold text-ink">{user?.posyandu || '-'}</dd>
           </div>

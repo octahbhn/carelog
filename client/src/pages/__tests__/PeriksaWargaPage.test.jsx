@@ -84,7 +84,6 @@ describe('PeriksaWargaPage', () => {
     ).toBeInTheDocument();
     expect(screen.getAllByText('3578••••••••0006').length).toBeGreaterThan(0);
 
-    // Langkah 1 -> 2
     fireEvent.click(
       screen.getByRole('button', { name: 'Lanjut ke Pengukuran' })
     );
@@ -96,7 +95,6 @@ describe('PeriksaWargaPage', () => {
       screen.queryByRole('textbox', { name: /Tekanan Darah Sistolik/i })
     ).not.toBeInTheDocument();
 
-    // Uji error batas kewajaran
     fireEvent.change(screen.getByRole('textbox', { name: /Berat Badan/i }), {
       target: { value: '50' },
     });
@@ -107,7 +105,6 @@ describe('PeriksaWargaPage', () => {
       screen.getByText(/Berat Badan berada di luar batas wajar 2–25 kg/i)
     ).toBeInTheDocument();
 
-    // Isi nilai valid namun naik > 4 kg dari 11.4 kg -> memicu peringatan perubahan
     fireEvent.change(screen.getByRole('textbox', { name: /Berat Badan/i }), {
       target: { value: '18' },
     });
@@ -140,7 +137,6 @@ describe('PeriksaWargaPage', () => {
       screen.getByText('Perubahan Besar Terdeteksi dari Bulan Lalu')
     ).toBeInTheDocument();
 
-    // Centang konfirmasi perubahan besar lalu lanjut ke Langkah 3
     fireEvent.click(
       screen.getByLabelText(
         /Saya sudah memeriksa ulang dan memastikan angka di atas sudah benar/i
@@ -154,7 +150,6 @@ describe('PeriksaWargaPage', () => {
       screen.getByText('3. Ringkasan Hasil Pemeriksaan')
     ).toBeInTheDocument();
 
-    // Simpan Data -> Dialog -> Konfirmasi
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Data' }));
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
@@ -171,21 +166,50 @@ describe('PeriksaWargaPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('menampilkan field tekanan darah untuk lansia saat fallback mode demo offline', async () => {
+  it('menampilkan field tekanan darah untuk lansia dari API dan menangani error 409 serta jaringan gagal tanpa fallback demo', async () => {
     api.get.mockRejectedValueOnce(new Error('Network Error'));
 
     renderPeriksa('9');
+    expect(
+      await screen.findByText('Gagal Memuat Data Warga')
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Mbah Karso')).not.toBeInTheDocument();
 
+    api.get.mockResolvedValueOnce({
+      data: {
+        warga: {
+          id: 9,
+          nik: '3578010902580009',
+          nama: 'Mbah Karso',
+          jenis_kelamin: 'L',
+          tanggal_lahir: '1958-02-14',
+          umur: { tahun: 68, bulan: 10, totalBulan: 826, label: '68 tahun' },
+          kategori: 'lansia',
+          alamat: 'Jl. Made Utara No. 8',
+          rt: 4,
+          rw: 3,
+          nama_wali: null,
+          sudah_diperiksa_bulan_ini: false,
+          pemeriksaan_terakhir: null,
+        },
+      },
+    });
+    api.post.mockRejectedValueOnce({
+      response: {
+        status: 409,
+        data: {
+          message: 'Pemeriksaan bulan ini sudah tercatat.',
+          errors: { periode: 'Satu warga hanya boleh memiliki satu catatan per bulan.' },
+        },
+      },
+    });
+
+    renderPeriksa('9');
     expect(
       await screen.findByRole('heading', { name: 'Mbah Karso' })
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Mode pratinjau demo: identitas warga dimuat dari data demo/i)
-    ).toBeInTheDocument();
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Lanjut ke Pengukuran' })
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Lanjut ke Pengukuran' }));
     expect(
       screen.getByRole('textbox', { name: /Tekanan Darah Sistolik/i })
     ).toBeInTheDocument();
@@ -195,5 +219,35 @@ describe('PeriksaWargaPage', () => {
     expect(
       screen.queryByRole('textbox', { name: /Lingkar Kepala/i })
     ).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole('textbox', { name: /Berat Badan/i }), {
+      target: { value: '55' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: /Tinggi Badan/i }), {
+      target: { value: '160' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: /Lingkar Pinggang/i }), {
+      target: { value: '82' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: /Lingkar Lengan Atas/i }), {
+      target: { value: '26' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: /Tekanan Darah Sistolik/i }), {
+      target: { value: '130' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: /Tekanan Darah Diastolik/i }), {
+      target: { value: '80' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lanjut ke Ringkasan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan Data' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Simpan' }));
+
+    expect(
+      await screen.findByText('Pemeriksaan bulan ini sudah tercatat.')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Lihat Pemeriksaan Bulan Ini' })
+    ).toBeInTheDocument();
   });
 });

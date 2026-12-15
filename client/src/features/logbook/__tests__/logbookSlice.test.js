@@ -38,7 +38,7 @@ describe('features/logbook/logbookSlice', () => {
                 warga: {
                   id: 3,
                   nama: 'Nadia Putri',
-                  nik: '3578010301220003',
+                  nik: '3578••••••••0003',
                   kategori: 'bayi_balita',
                 },
               },
@@ -47,7 +47,7 @@ describe('features/logbook/logbookSlice', () => {
               {
                 id: 6,
                 nama: 'Arka Pratama',
-                nik: '3578010605240006',
+                nik: '3578••••••••0006',
                 kategori: 'bayi_balita',
                 alamat: 'Jl. Made Barat No. 4',
                 rt: 1,
@@ -84,25 +84,29 @@ describe('features/logbook/logbookSlice', () => {
 
     const state = store.getState().logbook;
     expect(state.listStatus).toBe('succeeded');
-    expect(state.isDemoFallback).toBe(false);
     expect(state.sudahDiperiksa).toHaveLength(1);
     expect(state.belumHadir).toHaveLength(1);
     expect(state.tahunan.total_warga_terdaftar).toBe(2);
   });
 
-  it('menggunakan fallback data demo saat server offline', async () => {
+  it('menolak dan menyimpan status gagal tanpa data demo jika server bermasalah', async () => {
     api.get.mockRejectedValue(new Error('Network Error'));
 
     const store = buatStore();
-    await store
-      .dispatch(fetchLogbookData({ bulan: 12, tahun: 2026, kategori: '' }))
-      .unwrap();
+    let caught = null;
+    try {
+      await store
+        .dispatch(fetchLogbookData({ bulan: 12, tahun: 2026, kategori: '' }))
+        .unwrap();
+    } catch (err) {
+      caught = err;
+    }
 
+    expect(caught?.message).toMatch(/Gagal memuat rekapitulasi logbook/i);
     const state = store.getState().logbook;
-    expect(state.listStatus).toBe('succeeded');
-    expect(state.isDemoFallback).toBe(true);
-    expect(state.sudahDiperiksa.length).toBeGreaterThan(0);
-    expect(state.belumHadir.length).toBeGreaterThan(0);
-    expect(state.tahunan.bulanan).toHaveLength(12);
+    expect(state.listStatus).toBe('failed');
+    expect(state.sudahDiperiksa).toEqual([]);
+    expect(state.belumHadir).toEqual([]);
+    expect(state.error).toMatch(/Gagal memuat rekapitulasi logbook/i);
   });
 });

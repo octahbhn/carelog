@@ -7,25 +7,39 @@ GET http://localhost:5000/api/health
 ### 1. AUTHENTICATION
 ### ---------------------------------------------------------------------------
 
+### 1a-reg. Registrasi mandiri kader baru (201 + set HTTP-only cookies)
+# Pastikan KADER_REGISTRATION_CODE sudah diset di server/.env
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "nama": "Siti Aminah",
+  "email": "siti.aminah@posyandu.id",
+  "posyandu": "Posyandu RW 03 Kel. Made",
+  "kode_registrasi": "<KODE_REGISTRASI_POSYANDU>",
+  "password": "SandiKuat2026!",
+  "konfirmasi_password": "SandiKuat2026!"
+}
+
 ### 1a. Login salah (harus 401)
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "username": "kader.rw03",
+  "email": "siti.aminah@posyandu.id",
   "password": "PasswordSalah123"
 }
 
 ### 1b. Akses endpoint privat tanpa cookie (harus 401)
 POST {{baseUrl}}/auth/me
 
-### 1c. Login kader demo yang benar (200 + set HTTP-only cookies)
+### 1c. Login kader yang benar berbasis email (200 + set HTTP-only cookies)
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "username": "kader.rw03",
-  "password": "KaderMade2026!"
+  "email": "siti.aminah@posyandu.id",
+  "password": "SandiKuat2026!"
 }
 
 ### 1d. Ambil profil kader saat ini dari cookie (200)

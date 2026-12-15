@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import api from '../../services/api';
+import { logoutUser } from '../auth/authSlice';
 
 function extractErrorPayload(err, fallbackMessage) {
   const data = err?.response?.data;
@@ -137,7 +138,9 @@ const wargaSlice = createSlice({
           errors: {},
           existingWarga: null,
         };
-      });
+      })
+      .addCase(logoutUser.fulfilled, () => initialState)
+      .addCase(logoutUser.rejected, () => initialState);
   },
 });
 
