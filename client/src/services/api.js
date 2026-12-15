@@ -15,7 +15,12 @@ let refreshingPromise = null;
 
 // Endpoint autentikasi yang dikecualikan dari auto-refresh 401 untuk mencegah loop tanpa akhir.
 // Catatan: /auth/me tidak dikecualikan agar refresh browser tetap memulihkan sesi jika refreshToken masih berlaku.
-const AUTH_REFRESH_EXCLUDED = ['/auth/login', '/auth/refresh', '/auth/logout'];
+const AUTH_REFRESH_EXCLUDED = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/logout',
+];
 
 api.interceptors.response.use(
   (response) => response,

@@ -217,6 +217,9 @@ export function validasiInputPemeriksaan(kategori, form = {}, todayIso = '') {
   } else if (todayIso && tanggalPeriksa > todayIso) {
     errors.tanggal_periksa =
       'Tanggal pemeriksaan tidak boleh di masa depan. Pilih tanggal hari ini atau sebelumnya.';
+  } else if (todayIso && tanggalPeriksa.slice(0, 7) !== todayIso.slice(0, 7)) {
+    errors.tanggal_periksa =
+      'Tanggal pemeriksaan harus berada pada bulan berjalan saat ini.';
   }
 
   const cleanData = {

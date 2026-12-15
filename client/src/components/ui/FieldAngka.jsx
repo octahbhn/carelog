@@ -30,7 +30,11 @@ export function FieldAngka({
 
   const adjustValue = (delta) => {
     if (disabled || !onChange) return;
-    const current = value === '' || value === null || value === undefined ? 0 : Number(value);
+    const normalized =
+      value === '' || value === null || value === undefined
+        ? ''
+        : String(value).trim().replace(',', '.');
+    const current = normalized === '' ? 0 : Number(normalized);
     const base = Number.isFinite(current) ? current : 0;
     const precision = integerOnly ? 0 : 2;
     let next = Number((base + delta).toFixed(precision));

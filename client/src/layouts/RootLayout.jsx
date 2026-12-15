@@ -1,22 +1,55 @@
-
-import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Navigate, Outlet, useNavigate } from 'react-router-dom';
+import { getCurrentUser, logoutUser } from '../features/auth/authSlice';
 import { HeaderNav } from '../components/layout/HeaderNav';
-import { Dialog } from '../components/ui';
+import { Dialog, Spinner } from '../components/ui';
 
-const demoUser = {
-  nama: 'Lilis Suryani',
-};
-
+/**
+ * Layout utama kader sesuai AGENTS.md bagian E & frame Figma "Dashboard Operasional":
+ * HeaderNav sticky di atas, area konten krem #F5EEDD maks 1200 px dengan padding horizontal 32 px,
+ * dan footer ringkas di bawah.
+ */
 export function RootLayout() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { user, initialized, status } = useSelector((state) => state.auth);
   const [panduanOpen, setPanduanOpen] = useState(false);
+
+  useEffect(() => {
+    if (!initialized) {
+      dispatch(getCurrentUser());
+    }
+  }, [dispatch, initialized]);
+
+  const handleLogout = async () => {
+    try {
+      await dispatch(logoutUser()).unwrap();
+    } catch {
+      // Tetap arahkan ke /login meskipun request gagal
+    } finally {
+      navigate('/login', { replace: true });
+    }
+  };
+
+  if (!initialized) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-cream p-8">
+        <Spinner label="Sedang memuat data…" />
+      </div>
+    );
+  }
+
+  if (!user || user.role !== 'kader') {
+    return <Navigate to="/login" replace />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-cream text-ink">
       <HeaderNav
-        user={demoUser}
-        onLogout={() => setPanduanOpen(true)}
-        loggingOut={false}
+        user={user}
+        onLogout={handleLogout}
+        loggingOut={status === 'loading'}
       />
 
       <main className="w-full max-w-[1200px] mx-auto px-8 py-8 flex-1">
@@ -45,12 +78,25 @@ export function RootLayout() {
 
       <Dialog
         open={panduanOpen}
-        title="Mode Demo CareLog"
-        description="Kamu sedang menggunakan Dashboard Kader dalam Mode Demo tanpa Login."
+        title="Panduan Singkat Kader CareLog"
+        description="Ikuti tiga langkah berikut saat mencatat pemeriksaan bulanan Posyandu:"
         confirmLabel="Mengerti"
+        cancelLabel="Tutup"
         onConfirm={() => setPanduanOpen(false)}
         onCancel={() => setPanduanOpen(false)}
-      />
+      >
+        <ol className="list-decimal pl-6 space-y-2 text-body text-ink">
+          <li>
+            Pilih <strong>Pencarian &amp; Registrasi</strong> untuk mencari warga berdasarkan NIK atau nama.
+          </li>
+          <li>
+            Bila warga belum terdaftar, pilih <strong>Daftarkan Warga Baru</strong> untuk menyimpan identitasnya satu kali saja.
+          </li>
+          <li>
+            Buka profil warga dan isi <strong>Pemeriksaan Bulan Ini</strong>, lalu periksa ringkasan sebelum menekan Simpan.
+          </li>
+        </ol>
+      </Dialog>
     </div>
   );
 }

@@ -98,4 +98,14 @@ describe('BerandaPage — Bagian Tableau Public', () => {
       await screen.findByText('Aktivitas Pemeriksaan Terkini')
     ).toBeInTheDocument();
   });
+
+  it('menampilkan PesanError jujur saat API ringkasan dashboard gagal tanpa fallback demo', async () => {
+    api.get.mockRejectedValue(new Error('Network Error'));
+    renderBeranda();
+
+    expect(
+      await screen.findByText('Gagal Memuat Ringkasan Dashboard')
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Agus Setiawan')).not.toBeInTheDocument();
+  });
 });

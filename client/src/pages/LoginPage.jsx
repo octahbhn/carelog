@@ -1,26 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ShieldCheck, User } from 'lucide-react';
 import logoBig from '../assets/logo-big.png';
 import logoSm from '../assets/logo-sm.png';
 import { Button, Input, Kartu, PesanError } from '../components/ui';
 import { clearAuthError, getCurrentUser, loginUser } from '../features/auth/authSlice';
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /**
- * Halaman Login Kader sesuai Figma (Login Kader Posyandu — CareLog.png) dan DESIGN §6.13.
+ * Halaman Login Kader berbasis email sesuai Design CareLog (1280 px) dan Figma.
  */
 export function LoginPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, initialized, status, error } = useSelector((state) => state.auth);
 
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
 
-  const usernameRef = useRef(null);
+  const emailRef = useRef(null);
 
   useEffect(() => {
     if (!initialized) {
@@ -29,7 +31,7 @@ export function LoginPage() {
   }, [dispatch, initialized]);
 
   useEffect(() => {
-    usernameRef.current?.focus();
+    emailRef.current?.focus();
     return () => {
       dispatch(clearAuthError());
     };
@@ -43,24 +45,28 @@ export function LoginPage() {
     e.preventDefault();
     dispatch(clearAuthError());
 
+    const emailNormalized = email.trim().toLowerCase();
     const nextErrors = {};
-    if (!username.trim()) {
-      nextErrors.username = 'Nama pengguna wajib diisi.';
+    if (!emailNormalized) {
+      nextErrors.email = 'Alamat email wajib diisi.';
+    } else if (!EMAIL_REGEX.test(emailNormalized)) {
+      nextErrors.email = 'Format email belum valid. Contoh: nama@posyandu.id.';
     }
+
     if (!password) {
       nextErrors.password = 'Kata sandi wajib diisi.';
     }
 
     if (Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors);
-      if (nextErrors.username) usernameRef.current?.focus();
+      if (nextErrors.email) emailRef.current?.focus();
       return;
     }
 
     setFieldErrors({});
     try {
       await dispatch(
-        loginUser({ username: username.trim(), password })
+        loginUser({ email: emailNormalized, password })
       ).unwrap();
       navigate('/', { replace: true });
     } catch {
@@ -110,7 +116,7 @@ export function LoginPage() {
               <div>
                 <h1 className="text-h1 font-bold text-primary">Masuk Akun Kader</h1>
                 <p className="text-body text-ink-soft mt-2">
-                  Masuk untuk mengelola data profil warga, buku registrasi sasaran, dan pencatatan pemeriksaan bulanan Posyandu.
+                  Masuk dengan email terdaftar untuk mengelola data profil warga dan pencatatan pemeriksaan bulanan Posyandu.
                 </p>
               </div>
 
@@ -124,15 +130,16 @@ export function LoginPage() {
 
               <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
                 <Input
-                  ref={usernameRef}
-                  id="login-username"
-                  name="username"
-                  label="Nama Pengguna"
-                  helperText="Masukkan nama pengguna akun kader (contoh: kader.rw03)."
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  error={fieldErrors.username}
-                  autoComplete="username"
+                  ref={emailRef}
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  label="Email"
+                  helperText="Masukkan alamat email akun kader yang terdaftar."
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  error={fieldErrors.email || error?.errors?.email}
+                  autoComplete="email"
                   required
                 />
 
@@ -144,7 +151,7 @@ export function LoginPage() {
                   helperText="Masukkan kata sandi akun kader Posyandu Anda."
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  error={fieldErrors.password}
+                  error={fieldErrors.password || error?.errors?.password}
                   autoComplete="current-password"
                   required
                   rightAction={
@@ -171,6 +178,16 @@ export function LoginPage() {
                   {status === 'loading' ? 'Sedang Masuk…' : 'Masuk'}
                 </Button>
               </form>
+
+              <div className="pt-4 border-t border-cream-dark flex flex-wrap items-center justify-between gap-3">
+                <p className="text-body text-ink-soft">Belum memiliki akun kader?</p>
+                <Link
+                  to="/register"
+                  className="inline-flex items-center justify-center min-h-tap px-4 rounded-md border-2 border-primary text-primary font-semibold hover:bg-primary-tint/50 transition-colors"
+                >
+                  Daftar Akun Kader
+                </Link>
+              </div>
             </Kartu>
           </div>
         </div>

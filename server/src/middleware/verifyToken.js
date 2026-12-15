@@ -27,6 +27,7 @@ export function verifyToken(req, res, next) {
     req.user = {
       id: decoded.id,
       username: decoded.username,
+      email: decoded.email || null,
       nama: decoded.nama,
       role: decoded.role,
       posyandu: decoded.posyandu,

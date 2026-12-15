@@ -13,8 +13,16 @@ CREATE TABLE users (
   -- PK unik otomatis untuk setiap akun kader
   id BIGSERIAL PRIMARY KEY,
   nama VARCHAR(80) NOT NULL,
-  -- UNIQUE mencegah dua akun kader memakai username yang sama saat login
+  -- UNIQUE mencegah dua akun kader memakai username yang sama (dipertahankan untuk kompatibilitas akun lama)
   username VARCHAR(40) UNIQUE NOT NULL,
+  -- Email unik untuk login dan registrasi kader mandiri; nullable untuk kompatibilitas akun lama tanpa placeholder
+  email VARCHAR(120) UNIQUE CHECK (
+    email IS NULL
+    OR (
+      email = LOWER(email)
+      AND email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    )
+  ),
   -- Menyimpan hash bcrypt, bukan password teks biasa
   password_hash TEXT NOT NULL,
   -- CHECK membatasi peran hanya 'kader' sesuai ruang lingkup ketat MVP
@@ -22,6 +30,11 @@ CREATE TABLE users (
   posyandu VARCHAR(80) NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Index unik lowercase untuk mempercepat lookup login email secara case-insensitive
+CREATE UNIQUE INDEX idx_users_email_lower
+  ON users (LOWER(email))
+  WHERE email IS NOT NULL;
 
 -- ----------------------------------------------------------------------------
 -- 2. Tabel warga: profil induk warga (disimpan sekali, dipakai ulang setiap bulan).

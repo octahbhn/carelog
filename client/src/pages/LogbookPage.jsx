@@ -5,7 +5,6 @@ import {
   Calendar,
   CheckCircle2,
   ClipboardPlus,
-  Info,
   RotateCcw,
   TrendingUp,
   UserX,
@@ -115,17 +114,15 @@ export function LogbookPage() {
   const [bulan, setBulan] = useState(defaultPeriod.bulan);
   const [tahun, setTahun] = useState(defaultPeriod.tahun);
   const [kategori, setKategori] = useState('');
-  const [tabAktif, setTabAktif] = useState(() =>
+  const tabAktif =
     searchParams.get('tab') === 'belum-hadir'
       ? 'belum-hadir'
-      : 'sudah-diperiksa'
-  );
+      : 'sudah-diperiksa';
 
   const {
     sudahDiperiksa,
     belumHadir,
     tahunan,
-    isDemoFallback,
     listStatus,
     error,
   } = useSelector((state) => state.logbook);
@@ -140,7 +137,6 @@ export function LogbookPage() {
   }, [dispatch, bulan, tahun, kategori]);
 
   const handleUbahTab = (tab) => {
-    setTabAktif(tab);
     if (tab === 'belum-hadir') {
       setSearchParams({ tab: 'belum-hadir' }, { replace: true });
     } else {
@@ -221,19 +217,6 @@ export function LogbookPage() {
             </p>
           </div>
         </div>
-
-        {isDemoFallback ? (
-          <div className="mt-2 rounded-md bg-primary-tint/70 border border-primary/25 px-4 py-3 flex items-start gap-3">
-            <Info
-              className="w-5 h-5 text-primary shrink-0 mt-0.5"
-              strokeWidth={2.25}
-              aria-hidden="true"
-            />
-            <p className="text-caption text-ink">
-              Menampilkan data pratinjau demo karena koneksi server/database sedang tidak tersedia.
-            </p>
-          </div>
-        ) : null}
       </Kartu>
 
       {/* Filter & Kontrol Atas */}

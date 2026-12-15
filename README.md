@@ -21,13 +21,13 @@ CareLog menyelesaikan masalah ini melalui alur pencarian profil, validasi kewaja
 
 ## 3. Fitur Utama (MVP Kader)
 
-1. **Autentikasi Kader**: Login dan logout kader dengan rute privat berbasis JWT HTTP-only cookie (**selesai di Fase 1–2**: endpoint `/api/auth/*`, Axios interceptor 401, Redux `authSlice`, `ProtectedRoute`, dan `LoginPage` sesuai Figma).
-2. **Beranda Kader (Dashboard Operasional)**: Ringkasan bulan berjalan (total warga terdaftar + rincian 4 kategori, sudah diperiksa + persentase + bar progres, belum diperiksa + tautan belum hadir), tombol **Daftarkan Warga Baru** & **Cari Warga**, serta tabel 5 **Aktivitas Pemeriksaan Terkini** dengan pencarian dan paginasi (**selesai di Fase 2**).
-3. **Cari Warga**: Pencarian global NIK atau nama dengan debounce 300 ms, filter 4 kategori + Semua, paginasi, kartu hasil yang bisa ditekan seluruhnya (`KartuWarga`), tombol **Daftarkan Warga Baru** / **Tambah Warga Baru** bila tidak ditemukan, serta mode `?mode=periksa` (**selesai di Fase 3**).
-4. **Registrasi Warga Baru**: Stepper 3 langkah (`Identitas`, `Alamat`, `Ringkasan`), input identitas sekali dengan cek duplikasi NIK (`GET /api/warga?q=<nik>` + penanganan `409`), saran kategori otomatis berdasarkan umur (5–9 tahun manual), `nama_wali` khusus Bayi/Balita, dan dialog konfirmasi (**selesai di Fase 3**).
-5. **Profil Warga**: Penyamaran NIK dengan tombol **Tampilkan NIK** / **Sembunyikan NIK**, umur otomatis, tombol aksi dinamis bulan ini, ringkasan pemeriksaan terakhir (`36px` + kalimat selisih), riwayat per bulan dengan modal detail (`ModalDetailPemeriksaan`), serta grafik tren Recharts 1 ukuran per grafik + kalimat kesimpulan + tabel alternatif (**selesai di Fase 3**).
-6. **Form Monthly Logbook (Stepper)**: Form bertahap dinamis per kategori (Bayi/Balita, Remaja, Usia Produktif, Lansia) dengan validasi batas kewajaran input, peringatan perubahan besar dari bulan lalu, dan dialog konfirmasi (**validasi & API selesai**, UI akan dilengkapi di Fase 4).
-7. **Logbook Bulanan**: Filter bulan, tahun, dan kategori; daftar warga sudah diperiksa; daftar warga belum hadir; serta grafik capaian 1 tahun kalender (**API selesai**, UI akan dilengkapi di Fase 4).
+1. **Autentikasi Kader**: Registrasi mandiri akun kader dengan kode registrasi Posyandu (`KADER_REGISTRATION_CODE`) dan login berbasis **email + kata sandi** (`bcrypt`), rute privat (`ProtectedRoute`), pembatasan peran `kader`, serta sesi JWT HTTP-only cookie (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`, `/api/auth/refresh`, `/api/auth/logout`).
+2. **Beranda Kader (Dashboard Operasional)**: Ringkasan bulan berjalan (total warga terdaftar + rincian 4 kategori, sudah diperiksa + persentase + bar progres, belum diperiksa + tautan belum hadir), tombol **Daftarkan Warga Baru** & **Cari Warga**, serta tabel 5 **Aktivitas Pemeriksaan Terkini** dengan pencarian dan paginasi, terhubung langsung ke PostgreSQL.
+3. **Cari Warga**: Pencarian global NIK atau nama dengan debounce 300 ms, filter 4 kategori + Semua, paginasi, kartu hasil yang bisa ditekan seluruhnya (`KartuWarga`), tombol **Daftarkan Warga Baru** / **Tambah Warga Baru** bila tidak ditemukan, serta mode `?mode=periksa`.
+4. **Registrasi Warga Baru**: Stepper 3 langkah (`Identitas`, `Alamat`, `Ringkasan`), input identitas sekali dengan cek duplikasi NIK (`GET /api/warga?q=<nik>` + penanganan `409`), saran kategori otomatis berdasarkan umur (5–9 tahun manual), `nama_wali` khusus Bayi/Balita, dan dialog konfirmasi.
+5. **Profil Warga**: Penyamaran NIK dengan tombol **Tampilkan NIK** / **Sembunyikan NIK**, umur otomatis, tombol aksi dinamis bulan ini, ringkasan pemeriksaan terakhir (`36px` + kalimat selisih), riwayat per bulan dengan modal detail (`ModalDetailPemeriksaan`), serta grafik tren Recharts 1 ukuran per grafik + kalimat kesimpulan + tabel alternatif.
+6. **Form Monthly Logbook (Stepper)**: Form bertahap dinamis 3 langkah per kategori (Bayi/Balita, Remaja, Usia Produktif, Lansia) di `/warga/:id/periksa`, validasi batas kewajaran input (`BATAS_WAJAR`) dan peringatan perubahan besar (`AMBANG_PERUBAHAN`), penurunan periode bulan/tahun dari tanggal periksa WIB, dialog konfirmasi, serta penanganan `409`.
+7. **Logbook Bulanan**: Filter bulan, tahun, dan 4 kategori MVP + Semua di `/logbook`; 4 kartu KPI capaian; grafik batang capaian 1 tahun kalender; tab **Sudah Diperiksa**; serta tab **Daftar Belum Hadir** (mendukung `?tab=belum-hadir`) dengan aksi cepat ke form pemeriksaan.
 
 > Rincian backlog lengkap tersedia di [doc/BACKLOG.md](./doc/BACKLOG.md).
 
@@ -68,16 +68,17 @@ CareLog menyelesaikan masalah ini melalui alur pencarian profil, validasi kewaja
 3. **Siapkan environment variable:**
    - Salin `client/.env.example` menjadi `client/.env`
    - Salin `server/.env.example` menjadi `server/.env` dan sesuaikan kredensial PostgreSQL serta secret JWT Anda
-4. **Migrasi skema dan isi data demo PostgreSQL:**
-   Pastikan layanan PostgreSQL aktif. Skrip migrasi akan membuat database `carelog` secara otomatis jika belum ada, lalu menjalankan `server/db/schema.sql`:
+4. **Migrasi skema, migrasi email, dan akun kader:**
+   Pastikan layanan PostgreSQL aktif. Skrip migrasi akan membuat database `carelog` secara otomatis jika belum ada, lalu menjalankan `server/db/schema.sql`. Untuk database yang dibuat sebelum penambahan kolom email, tersedia migrasi non-destruktif `db:migrate:email` (`server/db/migrations/001_add_email_to_users.sql`):
    ```bash
    cd server
    npm run db:migrate
+   npm run db:migrate:email
    npm run db:seed
    ```
-   **Akun Kader Demo (hasil `db:seed`):**
-   - Username: `kader.rw03`
-   - Password: `KaderMade2026!`
+   **Autentikasi Kader Asli:**
+   - Kader mendaftarkan akun melalui `/register` (atau `POST /api/auth/register`) menggunakan **email**, kata sandi (minimal 8 karakter), nama wilayah Posyandu, dan **kode registrasi Posyandu** (`KADER_REGISTRATION_CODE` pada `server/.env`), lalu masuk lewat `/login` menggunakan email dan kata sandi tersebut.
+   - Catatan: akun demo lama `kader.rw03` dari `db:seed` tidak memiliki kolom `email` terisi secara otomatis; gunakan halaman `/register` untuk membuat akun kader aktif berbasis email.
    - Data seed mencakup **30 warga fiktif** (NIK rekaan berawalan `3578`), riwayat pemeriksaan 6 bulan terakhir, beberapa warga yang sengaja belum diperiksa bulan berjalan (untuk demo daftar belum hadir), serta kasus demo peringatan perubahan berat badan (`Dwi Prasetyo`, NIK `3578031204880015`).
 5. **Jalankan server dan client di terminal terpisah:**
    - Terminal 1 (Backend — port `5000`):
@@ -118,7 +119,7 @@ care_log/
 │   │   ├── controllers/      (auth, warga, pemeriksaan, dashboard, logbook)
 │   │   ├── routes/           (auth, warga, pemeriksaan, dashboard, logbook)
 │   │   └── index.js
-│   ├── db/                   (schema.sql, migrate.js, seed.js)
+│   ├── db/                   (schema.sql, migrate.js, migrateEmail.js, migrations/, seed.js)
 │   ├── requests.http
 │   ├── .env.example
 │   └── package.json
@@ -126,7 +127,7 @@ care_log/
 │   ├── src/
 │   │   ├── app/
 │   │   ├── services/
-│   │   ├── features/{auth,warga,pemeriksaan,dashboard}/
+│   │   ├── features/{auth,warga,pemeriksaan,dashboard,logbook}/
 │   │   ├── components/{ui,layout,warga,pemeriksaan}/
 │   │   ├── layouts/
 │   │   ├── pages/
@@ -163,9 +164,10 @@ CLIENT_ORIGIN=http://localhost:5173
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/carelog
 JWT_ACCESS_SECRET=ganti-dengan-secret-access-token
 JWT_REFRESH_SECRET=ganti-dengan-secret-refresh-token
+KADER_REGISTRATION_CODE=isi-kode-registrasi-posyandu
 NODE_ENV=development
 ```
-> Backend juga mendukung variabel terpisah `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, dan `JWT_SECRET`.
+> Backend juga mendukung variabel terpisah `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, dan `JWT_SECRET`. Pada `NODE_ENV=production`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, dan `KADER_REGISTRATION_CODE` wajib dikonfigurasi.
 
 ---
 
@@ -176,7 +178,8 @@ Seluruh endpoint privat dilindungi middleware `verifyToken` melalui HTTP-only co
 | Method | Endpoint | Auth | Fungsi |
 |---|---|---|---|
 | `GET` | `/api/health` | Publik | Cek status server |
-| `POST` | `/api/auth/login` | Publik | Verifikasi akun kader, set cookie HTTP-only (`accessToken` + `refreshToken`) |
+| `POST` | `/api/auth/register` | Publik (`KADER_REGISTRATION_CODE`) | Registrasi mandiri akun kader (`role` ditetapkan backend `kader`), set HTTP-only cookie |
+| `POST` | `/api/auth/login` | Publik | Verifikasi email + kata sandi kader (`bcrypt`), set cookie HTTP-only (`accessToken` + `refreshToken`) |
 | `POST` | `/api/auth/me` | `verifyToken` | Ambil profil kader aktif dari cookie |
 | `POST` | `/api/auth/refresh` | Cookie `refreshToken` | Terbitkan ulang cookie `accessToken` |
 | `POST` | `/api/auth/logout` | Cookie | Hapus cookie sesi |
@@ -201,8 +204,8 @@ POST http://localhost:5000/api/auth/login
 Content-Type: application/json
 
 {
-  "username": "kader.rw03",
-  "password": "KaderMade2026!"
+  "email": "siti.aminah@posyandu.id",
+  "password": "SandiKuat2026!"
 }
 ```
 
@@ -211,9 +214,10 @@ Response (`200 OK`, disertai `Set-Cookie` HTTP-only `accessToken` dan `refreshTo
 {
   "message": "Berhasil masuk.",
   "user": {
-    "id": 1,
-    "username": "kader.rw03",
-    "nama": "Lilis Suryani",
+    "id": 2,
+    "username": "siti.aminah_ab12cd",
+    "email": "siti.aminah@posyandu.id",
+    "nama": "Siti Aminah",
     "role": "kader",
     "posyandu": "Posyandu RW 03 Kel. Made"
   }

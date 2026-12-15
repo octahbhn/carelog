@@ -5,76 +5,41 @@
 ---
 
 ## 1. Fase dan Tugas yang Sedang Dikerjakan
-- **Fase saat ini:** Fase 3 — Pencarian Profil, Registrasi Warga, Profil Warga, dan Riwayat (`feat/fase-3-profil`) — **SELESAI**.
-- **Tugas selesai baru saja:** Task 7 — Menambahkan unit & integration test (`KartuWarga.test.jsx`, `GrafikTrenWarga.test.jsx`, `CariWargaPage.test.jsx`, `RegistrasiWargaPage.test.jsx`, `ProfilWargaPage.test.jsx`, perluasan `HeaderNav.test.jsx` untuk 5+ rute), menjalankan seluruh test client (`15` file / `46` test lulus) dan server (`1` test lulus), `oxlint` (`0` error), `vite build` sukses, menghitung jumlah klik Dashboard → Profil (`2` klik), serta memperbarui `README.md`, `doc/ASSUMPTIONS.md`, `doc/BACKLOG.md`, dan `doc/PROGRESS.md`.
+- **Branch aktif:** `feat/lanjutan-carelog` (berbasis `main` `70b7730` hasil merge PR #3 dan PR #4).
+- **Tahap baru selesai:** Integrasi Autentikasi Kader Berbasis Email + Penghapusan Silent Demo Fallback + Perbaikan Bug Kritis (Tahap 1–3).
+- **Fase berikutnya:** Fase 6 — QA end-to-end di browser bersama PostgreSQL aktif, code splitting bundle Vite, dan evaluasi penghapusan rute uji `/_komponen`.
 
 ---
 
 ## 2. Yang Sudah Selesai dan Sudah Diuji
-- **Fase 0, Fase 1, Fase 2:** selesai & teruji.
-- **Fase 3 — Task 1:**
-  - `wargaController.js` & `errorHandler.js` diperbarui.
-  - Uji backend `npm --prefix server test` (`server/tests/warga.test.js`) dijalankan dan lulus memverifikasi `sudah_diperiksa_bulan_ini` bertipe boolean.
-- **Fase 3 — Task 2:**
-  - `useDebounce.js`, `umur.js` (ditambah validasi tanggal kalender), `formatAngka.js`, `maskNik.js` (ditambah guard `null`/`undefined`), `wargaSlice.js` (params query bersih), `pemeriksaanSlice.js`, dan registrasinya di `app/store.js` diverifikasi sesuai spesifikasi & backend.
-  - Unit test Vitest (`umur.test.js`, `formatAngka.test.js`, `maskNik.test.js`, `wargaSlice.test.js`) lulus.
-- **Fase 3 — Task 3:**
-  - `KartuWarga.jsx`, `GrafikTrenWarga.jsx`, `ModalDetailPemeriksaan.jsx` dibuat dan diuji.
-- **Fase 3 — Task 4:**
-  - `client/src/pages/CariWargaPage.jsx` diimplementasikan untuk `/warga` dan `/warga?mode=periksa` beserta penyesuaian Figma di `doc/ASSUMPTIONS.md`.
-- **Fase 3 — Task 5:**
-  - `client/src/pages/RegistrasiWargaPage.jsx` diimplementasikan untuk `/warga/baru` beserta penyesuaian Figma di `doc/ASSUMPTIONS.md`.
-- **Fase 3 — Task 6:**
-  - `client/src/pages/ProfilWargaPage.jsx` (`/warga/:id`) dan halaman sementara `client/src/pages/PeriksaWargaPage.jsx` (`/warga/:id/periksa`) diimplementasikan, plus penyesuaian susunan halaman Profil di `doc/ASSUMPTIONS.md`.
-- **Fase 3 — Task 7:**
-  - Test client meningkat dari `28` test (`10` file) menjadi **`46` test (`15` file)** lulus seluruhnya (`KartuWarga.test.jsx`, `GrafikTrenWarga.test.jsx`, `CariWargaPage.test.jsx`, `RegistrasiWargaPage.test.jsx`, `ProfilWargaPage.test.jsx`, dan perluasan `HeaderNav.test.jsx`).
-  - Test server `npm --prefix server test`: **`1/1` lulus**.
-  - `npm --prefix client run lint` (`oxlint`): **`0` error** pada `64` file (`1` warning bawaan di `BerandaPage.jsx:74`).
-  - `npm --prefix client run build` (`vite build`): **berhasil** (`dist/`).
-  - Dokumentasi diperbarui: `README.md`, `doc/ASSUMPTIONS.md`, `doc/BACKLOG.md`, `doc/PROGRESS.md`.
+- **Fase 0–3:** Setup, Backend Express + PostgreSQL, Fondasi Frontend + HeaderNav + Dashboard, Pencarian, Registrasi Warga, dan Profil Warga.
+- **Fase 4 & Fase 5 (PR #3 & PR #4 dari `main`):** `LogbookPage.jsx`, `logbookSlice.js`, `PeriksaWargaPage.jsx`, `pemeriksaanSlice.js`, dan `validasi.js` tetap dipertahankan sebagai acuan utama.
+- **Tahap 1 (Integrasi Backend Auth Email & Keamanan):**
+  - Sinkronisasi file migrasi non-destruktif (`001_add_email_to_users.sql`, `migrateEmail.js`, `schema.sql`, `package.json`, `.env.example`) tanpa menjalankan ulang migrasi/seed ke DB lokal.
+  - Integrasi registrasi mandiri Kader (`KADER_REGISTRATION_CODE` via `timingSafeEqual`, role dipaksa `'kader'`), login email + `bcrypt`, validasi `env.js` production, `verifyToken.js`, `errorHandler.js` (`409` email), `validasiRegistrasiKader`/`validasiLoginKader`, dan `server/tests/auth.test.js`.
+- **Tahap 2 (Integrasi Frontend Auth, ProtectedRoute, & Reset State):**
+  - Integrasi `RegisterPage.jsx`, `LoginPage.jsx` berbasis email + tautan `/register`, `AkunPage.jsx` menampilkan email, `/auth/register` di `AUTH_REFRESH_EXCLUDED`, `<ProtectedRoute>` & rute `/register` di `router/index.jsx`, `RootLayout.jsx` dengan `getCurrentUser()`, `logoutUser()`, dan dialog `"Panduan Singkat Kader CareLog"`.
+  - Penambahan reset Redux state saat logout di `dashboardSlice`, `wargaSlice`, `pemeriksaanSlice`, dan `logbookSlice` (`logoutReset.test.js` & `AuthFlow.test.jsx`).
+- **Tahap 3 (Penghapusan Silent Demo Fallback & Perbaikan Bug Kritis):**
+  - Penghapusan silent demo fallback (`DEMO_DASHBOARD`, `buatDemoLogbook`, `DEMO_WARGA_PERIKSA`, `isDemoFallback`, `isDemoSaved`) agar semua fitur terhubung ke PostgreSQL asli dan menampilkan `PesanError` jujur saat API gagal.
+  - Perbaikan normalisasi koma desimal Indonesia (`"8,4"`) pada `FieldAngka.jsx`, pembersihan 2 warning `oxlint` (`BerandaPage.jsx` & `dashboardSlice.js`), format angka Indonesia di `BerandaPage.jsx`, sinkronisasi `?tab=belum-hadir` di `LogbookPage.jsx`, tombol bantu `409` di `PeriksaWargaPage.jsx`, validasi tanggal WIB bulan berjalan & penurunan periode di `validasi.js`, serta `kader_nama` pada respons `POST /api/pemeriksaan`.
 
 ---
 
 ## 3. Yang Belum Selesai
-- **Fase 3:** Selesai seluruhnya (siap verifikasi manual di browser oleh pemilik proyek sebelum lanjut ke Fase 4).
-- **Fase 4 (berikutnya):** Form Monthly Logbook (Stepper pemeriksaan dinamis 4 kategori + `client/src/utils/validasi.js`) dan halaman Logbook Bulanan (`/logbook`).
+- **Fase 6 (QA & Finalisasi):**
+  - Uji end-to-end manual di browser (`http://localhost:5173`, lebar `1280 px`) melawan server Express & PostgreSQL lokal yang aktif (daftar akun kader via `/register`, login email, Dashboard, Cari/Registrasi/Profil Warga, Pemeriksaan Bulanan, Logbook, Akun, dan Keluar).
+  - Code splitting (`React.lazy` per rute) untuk menurunkan ukuran bundle JS utama Vite yang masih > 500 kB.
+  - Evaluasi penghapusan rute `/_komponen` sebelum finalisasi presentasi.
 
 ---
 
 ## 4. File yang Terakhir Diubah
-- `client/src/vitest.setup.js`
-- `client/src/components/layout/__tests__/HeaderNav.test.jsx`
-- `client/src/components/warga/__tests__/KartuWarga.test.jsx`
-- `client/src/components/warga/__tests__/GrafikTrenWarga.test.jsx`
-- `client/src/pages/__tests__/CariWargaPage.test.jsx`
-- `client/src/pages/__tests__/RegistrasiWargaPage.test.jsx`
-- `client/src/pages/__tests__/ProfilWargaPage.test.jsx`
-- `README.md`
-- `doc/ASSUMPTIONS.md`
-- `doc/BACKLOG.md`
-- `doc/PROGRESS.md`
+- Backend: `server/.env.example`, `server/package.json`, `server/requests.http`, `server/db/schema.sql`, `server/db/migrateEmail.js`, `server/db/migrations/001_add_email_to_users.sql`, `server/src/config/env.js`, `server/src/utils/validasi.js`, `server/src/controllers/authController.js`, `server/src/controllers/pemeriksaanController.js`, `server/src/routes/authRoutes.js`, `server/src/middleware/verifyToken.js`, `server/src/middleware/errorHandler.js`, `server/tests/auth.test.js`, `server/tests/pemeriksaanValidasi.test.js`.
+- Frontend: `client/src/services/api.js`, `client/src/features/auth/authSlice.js`, `client/src/features/dashboard/dashboardSlice.js`, `client/src/features/warga/wargaSlice.js`, `client/src/features/pemeriksaan/pemeriksaanSlice.js`, `client/src/features/logbook/logbookSlice.js`, `client/src/components/layout/ProtectedRoute.jsx`, `client/src/components/ui/FieldAngka.jsx`, `client/src/layouts/RootLayout.jsx`, `client/src/router/index.jsx`, `client/src/pages/LoginPage.jsx`, `client/src/pages/RegisterPage.jsx`, `client/src/pages/AkunPage.jsx`, `client/src/pages/BerandaPage.jsx`, `client/src/pages/PeriksaWargaPage.jsx`, `client/src/pages/LogbookPage.jsx`, `client/src/utils/validasi.js`, serta seluruh file test terkait.
+- Dokumentasi: `README.md`, `doc/ASSUMPTIONS.md`, `doc/BACKLOG.md`, `doc/PROGRESS.md`.
 
 ---
 
 ## 5. Langkah Berikutnya
-- Pemilik proyek menjalankan verifikasi manual checklist Fase 3 di browser (desktop 1280 px, console bersih), lalu memulai **Fase 4** (Form Stepper Pemeriksaan & Logbook Bulanan) di percakapan/sesi berikutnya.
-
----
-
-## 6. Asumsi atau Masalah yang Terbuka
-- `AGENTS.md` dan `client/.gitignore` memiliki modifikasi lokal dari luar ruang lingkup tugas saat ini dan sengaja tidak ikut di-commit.
-
----
-
-## 7. Checklist Verifikasi Manual & Hitungan Klik (Fase 3)
-1. **Hitungan klik dari Dashboard (`/`) sampai Profil Warga (`/warga/:id`) terbuka:**
-   - **Jalur utama (pencarian):** `2 klik` — (1) klik `"Cari Warga"` di Dashboard → ketik nama/NIK (otomatis cari via debounce 300 ms tanpa klik tambahan) → (2) klik kartu warga `KartuWarga` → Profil Warga terbuka. *(Target `2 klik` tercapai).*
-   - **Jalur pintas (aktivitas terkini):** `1 klik` — klik `"Detail"` pada tabel Aktivitas Pemeriksaan Terkini di Dashboard → Profil Warga terbuka.
-2. **Checklist Verifikasi Manual di Browser (1280 px):**
-   - [ ] Login kader → buka `/warga`, cari warga dengan **16 digit NIK** dan dengan **sebagian nama**.
-   - [ ] Uji semua tombol **filter kategori** (`Semua`, `Bayi/Balita`, `Remaja`, `Usia Produktif`, `Lansia`) & paginasi.
-   - [ ] Klik salah satu kartu warga → pastikan **Profil Warga** (`/warga/:id`) terbuka, uji tombol `"Tampilkan NIK"` / `"Sembunyikan NIK"`, tombol aksi bulan ini, grafik tren (`Lihat sebagai tabel`), serta klik item riwayat untuk membuka **modal detail**.
-   - [ ] Buka `/warga/baru`, uji **registrasi NIK baru** 3 langkah hingga diarahkan ke profil dengan banner hijau `"✔ Data berhasil disimpan"`.
-   - [ ] Di `/warga/baru`, masukkan **NIK duplikat** yang sudah terdaftar → pastikan muncul peringatan beserta tombol menuju profil warga tersebut.
-   - [ ] Periksa **tab aktif `HeaderNav`** di 5+ rute (`/`, `/warga`, `/warga/baru`, `/warga/:id`, `/warga?mode=periksa`, `/warga/:id/periksa`).
-   - [ ] Buka DevTools Console → pastikan tidak ada error kritis saat navigasi seluruh alur Fase 3.
+- Pemilik proyek menguji alur penuh secara manual di browser dengan `server` + PostgreSQL aktif (pastikan `KADER_REGISTRATION_CODE` terisi di `server/.env` dan daftar akun baru lewat `/register` jika akun demo lama belum memiliki email), lalu lanjutkan ke Fase 6 (code splitting & QA final).

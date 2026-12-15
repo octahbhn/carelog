@@ -30,7 +30,7 @@ describe('features/pemeriksaan/pemeriksaanSlice', () => {
     api.post.mockResolvedValueOnce({
       data: {
         message: 'Data pemeriksaan berhasil disimpan.',
-        data: { id: 99, warga_id: 3, bb: 12.6, tb: 88.5 },
+        data: { id: 99, warga_id: 3, bb: 12.6, tb: 88.5, kader_nama: 'Siti' },
         warnings: [],
       },
     });
@@ -45,21 +45,27 @@ describe('features/pemeriksaan/pemeriksaanSlice', () => {
       bb: 12.6,
       tb: 88.5,
     });
-    expect(res.isDemoFallback).toBe(false);
+    expect(res.data.id).toBe(99);
     expect(store.getState().pemeriksaan.mutationStatus).toBe('succeeded');
     expect(store.getState().pemeriksaan.lastSaved.id).toBe(99);
   });
 
-  it('menjalankan fallback mode demo jika server offline dan menolak error validasi 422', async () => {
+  it('menolak dan menyimpan mutationError jika koneksi gagal maupun server menolak 422 tanpa fallback demo', async () => {
     api.post.mockRejectedValueOnce(new Error('Network Error'));
 
     const store = buatStore();
-    const demoRes = await store
-      .dispatch(createPemeriksaan({ warga_id: 6, bb: 11.5 }))
-      .unwrap();
+    let netErr = null;
+    try {
+      await store
+        .dispatch(createPemeriksaan({ warga_id: 6, bb: 11.5 }))
+        .unwrap();
+    } catch (err) {
+      netErr = err;
+    }
 
-    expect(demoRes.isDemoFallback).toBe(true);
-    expect(store.getState().pemeriksaan.isDemoSaved).toBe(true);
+    expect(netErr?.message).toMatch(/Gagal menyimpan data pemeriksaan/i);
+    expect(store.getState().pemeriksaan.mutationStatus).toBe('failed');
+    expect(store.getState().pemeriksaan.lastSaved).toBeNull();
 
     store.dispatch(clearPemeriksaanMutation());
     expect(store.getState().pemeriksaan.mutationStatus).toBe('idle');

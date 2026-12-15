@@ -44,6 +44,12 @@ export function errorHandler(err, req, res, next) {
   // Error PostgreSQL umum
   if (err?.code === '23505') {
     const detail = err.constraint || '';
+    if (detail.includes('email')) {
+      return res.status(409).json({
+        message: 'Email sudah terdaftar pada sistem.',
+        errors: { email: 'Email ini sudah digunakan oleh akun kader lain.' },
+      });
+    }
     if (detail.includes('nik')) {
       return res.status(409).json({
         message: 'NIK sudah terdaftar pada sistem.',

@@ -26,7 +26,7 @@ export function ProtectedRoute({ children }) {
     );
   }
 
-  if (!user) {
+  if (!user || user.role !== 'kader') {
     return <Navigate to="/login" replace />;
   }
 
