@@ -6,11 +6,14 @@ import { env } from '../config/env.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { validasiLoginKader, validasiRegistrasiKader } from '../utils/validasi.js';
 
+
 function getCookieOptions(maxAgeMs) {
+  const isProduction = env.nodeEnv === 'production';
+
   return {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
+    sameSite: isProduction ? 'none' : 'lax',
+    secure: isProduction,
     path: '/',
     maxAge: maxAgeMs,
   };
@@ -261,10 +264,13 @@ export async function refresh(req, res, next) {
 }
 
 export async function logout(req, res) {
+  
+  const isProduction = env.nodeEnv === 'production';
+
   const clearOpts = {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
+    sameSite: isProduction ? 'none' : 'lax',
+    secure: isProduction,
     path: '/',
   };
 
