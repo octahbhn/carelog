@@ -1,134 +1,100 @@
-# CareLog — Web Pencatatan Pemeriksaan Posyandu RW 03 Kelurahan Made
+# CareLog
 
-## 1. Deskripsi Proyek
+### Sistem Informasi Pencatatan Pemeriksaan Posyandu RW 03 Kelurahan Made
 
-**CareLog** adalah aplikasi web pencatatan pemeriksaan kesehatan Posyandu yang dirancang khusus untuk **Kader Posyandu RW 03, Kelurahan Made, Surabaya**. Sistem ini menggunakan pendekatan **profile-centric**: identitas warga disimpan sekali sebagai profil, sehingga setiap bulan kader cukup mencari profil warga dan mencatat data pemeriksaan bulan berjalan pada **Monthly Logbook**.
+CareLog adalah aplikasi web pencatatan pemeriksaan kesehatan Posyandu
+yang dirancang untuk membantu Kader Posyandu RW 03, Kelurahan Made,
+Surabaya mengelola data warga dan pemeriksaan secara terstruktur.
+Aplikasi menggunakan pendekatan **profile-centric**: identitas warga
+disimpan sebagai profil, kemudian kader mencatat pemeriksaan setiap
+periode melalui logbook.
 
-Proyek ini dikembangkan oleh mahasiswa D4 Manajemen Informatika, Universitas Negeri Surabaya (UNESA), sebagai kolaborasi lintas divisi Studi Independen (Celerates): divisi Web UI/UX Development (aplikasi dan antarmuka) dan divisi Data Analyst & Business Intelligence (analisis data, ETL, dan dashboard).
+Aplikasi berfokus pada kebutuhan **Kader Posyandu** dan dikembangkan
+menggunakan React, Node.js, Express.js, serta PostgreSQL.
 
----
+------------------------------------------------------------------------
 
-## 2. Masalah yang Diselesaikan
+## Fitur Aplikasi
 
-Saat ini pencatatan Posyandu masih dilakukan di kertas atau formulir generik (Google Form), yang menimbulkan beberapa hambatan:
-- **Identitas warga diketik ulang setiap bulan** (nama, NIK, tanggal lahir, alamat).
-- **Riwayat pemeriksaan tidak terhubung** dalam satu alur profil warga.
-- **Antarmuka kurang ramah** bagi kader dengan literasi digital yang beragam dan kondisi kerja yang cepat.
+### Autentikasi Kader
 
-CareLog menyelesaikan masalah ini melalui alur pencarian profil, validasi kewajaran input sebelum simpan, serta rekap logbook bulanan yang terhubung langsung ke profil warga.
+-   Registrasi akun menggunakan email, kata sandi, dan kode registrasi
+    Posyandu.
+-   Login, pemeriksaan sesi, refresh token, dan logout.
+-   Proteksi halaman serta endpoint privat.
 
----
+### Dashboard Kader
 
-## 3. Fitur Utama (MVP Kader)
+-   Ringkasan jumlah warga terdaftar.
+-   Rincian warga berdasarkan kategori.
+-   Jumlah dan persentase warga yang sudah atau belum diperiksa.
+-   Aktivitas pemeriksaan terkini.
 
-1. **Autentikasi Kader**: Registrasi mandiri akun kader dengan kode registrasi Posyandu (`KADER_REGISTRATION_CODE`) dan login berbasis **email + kata sandi** (`bcrypt`), rute privat (`ProtectedRoute`), pembatasan peran `kader`, serta sesi JWT HTTP-only cookie (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`, `/api/auth/refresh`, `/api/auth/logout`).
-2. **Beranda Kader (Dashboard Operasional)**: Ringkasan bulan berjalan (total warga terdaftar + rincian 4 kategori, sudah diperiksa + persentase + bar progres, belum diperiksa + tautan belum hadir), tombol **Daftarkan Warga Baru** & **Cari Warga**, serta tabel 5 **Aktivitas Pemeriksaan Terkini** dengan pencarian dan paginasi, terhubung langsung ke PostgreSQL.
-3. **Cari Warga**: Pencarian global NIK atau nama dengan debounce 300 ms, filter 4 kategori + Semua, paginasi, kartu hasil yang bisa ditekan seluruhnya (`KartuWarga`), tombol **Daftarkan Warga Baru** / **Tambah Warga Baru** bila tidak ditemukan, serta mode `?mode=periksa`.
-4. **Registrasi Warga Baru**: Stepper 3 langkah (`Identitas`, `Alamat`, `Ringkasan`), input identitas sekali dengan cek duplikasi NIK (`GET /api/warga?q=<nik>` + penanganan `409`), saran kategori otomatis berdasarkan umur (5–9 tahun manual), `nama_wali` khusus Bayi/Balita, dan dialog konfirmasi.
-5. **Profil Warga**: Penyamaran NIK dengan tombol **Tampilkan NIK** / **Sembunyikan NIK**, umur otomatis, tombol aksi dinamis bulan ini, ringkasan pemeriksaan terakhir (`36px` + kalimat selisih), riwayat per bulan dengan modal detail (`ModalDetailPemeriksaan`), serta grafik tren Recharts 1 ukuran per grafik + kalimat kesimpulan + tabel alternatif.
-6. **Form Monthly Logbook (Stepper)**: Form bertahap dinamis 3 langkah per kategori (Bayi/Balita, Remaja, Usia Produktif, Lansia) di `/warga/:id/periksa`, validasi batas kewajaran input (`BATAS_WAJAR`) dan peringatan perubahan besar (`AMBANG_PERUBAHAN`), penurunan periode bulan/tahun dari tanggal periksa WIB, dialog konfirmasi, serta penanganan `409`.
-7. **Logbook Bulanan**: Filter bulan, tahun, dan 4 kategori MVP + Semua di `/logbook`; 4 kartu KPI capaian; grafik batang capaian 1 tahun kalender; tab **Sudah Diperiksa**; serta tab **Daftar Belum Hadir** (mendukung `?tab=belum-hadir`) dengan aksi cepat ke form pemeriksaan.
+### Pengelolaan Data Warga
 
-> Rincian backlog lengkap tersedia di [doc/BACKLOG.md](./doc/BACKLOG.md).
+-   Menambah, mencari, memfilter, dan melihat detail warga.
+-   Pencarian berdasarkan nama atau NIK.
+-   Pagination dan validasi duplikasi NIK.
 
----
+### Profil dan Riwayat Pemeriksaan
 
-## 4. Teknologi yang Digunakan
+-   Informasi profil dan umur otomatis.
+-   Status pemeriksaan bulan berjalan.
+-   Riwayat dan detail pemeriksaan berdasarkan periode.
+-   Grafik tren data kesehatan.
 
-| Lapisan | Teknologi |
-|---|---|
-| Frontend | React, Vite, React Router (`createBrowserRouter`), Redux Toolkit (`createAsyncThunk`), Axios, Tailwind CSS v3, `lucide-react`, `@fontsource/poppins` |
-| Grafik | Recharts `[DI LUAR MATERI: library grafik paling ringan untuk React]` |
-| Pengujian Frontend | Vitest `[DI LUAR MATERI: menggantikan Jest karena proyek memakai Vite]`, React Testing Library, `jsdom` |
-| Backend | Node.js, Express.js, `pg` (node-postgres), `bcrypt`, `jsonwebtoken`, `cookie-parser`, `cors`, `dotenv`, `nodemon` |
-| Database | PostgreSQL (SQL murni tanpa ORM) |
+### Pencatatan Pemeriksaan
 
----
+-   Pencatatan pemeriksaan berdasarkan kategori Bayi/Balita, Remaja,
+    Usia Produktif, dan Lansia.
+-   Form bertahap sesuai kategori.
+-   Validasi kewajaran input dan peringatan perubahan data.
+-   Pencegahan pemeriksaan ganda pada periode yang sama.
 
-## 5. Prasyarat Instalasi
+### Logbook
 
-- **Node.js** v20+ (diuji pada v26.13.1) dan **npm** v10+ (diuji pada 11.20.0)
-- **PostgreSQL** 15+ (diuji pada PostgreSQL 18)
-- **Git**
+-   Rekap pemeriksaan bulanan.
+-   Filter bulan, tahun, dan kategori.
+-   Daftar warga sudah diperiksa dan belum hadir.
+-   Rekap pemeriksaan tahunan.
 
----
+------------------------------------------------------------------------
 
-## 6. Langkah Instalasi, Setup Database, dan Menjalankan Aplikasi
+## Teknologi
 
-1. **Clone repository** dan pindah ke direktori proyek:
-   ```bash
-   git clone <url-repository>
-   cd care_log
-   ```
-2. **Pasang dependensi frontend dan backend:**
-   ```bash
-   cd client && npm install
-   cd ../server && npm install
-   ```
-3. **Siapkan environment variable:**
-   - Salin `client/.env.example` menjadi `client/.env`
-   - Salin `server/.env.example` menjadi `server/.env` dan sesuaikan kredensial PostgreSQL serta secret JWT Anda
-4. **Migrasi skema, migrasi email, dan akun kader:**
-   Pastikan layanan PostgreSQL aktif. Skrip migrasi akan membuat database `carelog` secara otomatis jika belum ada, lalu menjalankan `server/db/schema.sql`. Untuk database yang dibuat sebelum penambahan kolom email, tersedia migrasi non-destruktif `db:migrate:email` (`server/db/migrations/001_add_email_to_users.sql`):
-   ```bash
-   cd server
-   npm run db:migrate
-   npm run db:migrate:email
-   npm run db:seed
-   ```
-   **Autentikasi Kader Asli:**
-   - Kader mendaftarkan akun melalui `/register` (atau `POST /api/auth/register`) menggunakan **email**, kata sandi (minimal 8 karakter), nama wilayah Posyandu, dan **kode registrasi Posyandu** (`KADER_REGISTRATION_CODE` pada `server/.env`), lalu masuk lewat `/login` menggunakan email dan kata sandi tersebut.
-   - Catatan: akun demo lama `kader.rw03` dari `db:seed` tidak memiliki kolom `email` terisi secara otomatis; gunakan halaman `/register` untuk membuat akun kader aktif berbasis email.
-   - Data seed mencakup **30 warga fiktif** (NIK rekaan berawalan `3578`), riwayat pemeriksaan 6 bulan terakhir, beberapa warga yang sengaja belum diperiksa bulan berjalan (untuk demo daftar belum hadir), serta kasus demo peringatan perubahan berat badan (`Dwi Prasetyo`, NIK `3578031204880015`).
-5. **Jalankan server dan client di terminal terpisah:**
-   - Terminal 1 (Backend — port `5000`):
-     ```bash
-     cd server
-     npm run dev
-     ```
-   - Terminal 2 (Frontend — port `5173`):
-     ```bash
-     cd client
-     npm run dev
-     ```
-6. Buka `http://localhost:5000/api/health` untuk memeriksa backend dan `http://localhost:5173` untuk frontend. Pengujian API manual dapat dijalankan lewat [server/requests.http](./server/requests.http).
-7. **Menjalankan pengujian otomatis & lint:**
-   ```bash
-   # Uji backend (Node test runner)
-   npm --prefix server test
+  Bagian               Teknologi
+  -------------------- ----------------------------------
+  Frontend             React, Vite, React Router
+  State Management     Redux Toolkit
+  HTTP Client          Axios
+  Styling              Tailwind CSS
+  Icons                lucide-react
+  Grafik               Recharts
+  Backend              Node.js, Express.js
+  Database             PostgreSQL, node-postgres (`pg`)
+  Authentication       JWT, HTTP-only Cookie
+  Password Hashing     bcrypt
+  Pengujian Frontend   Vitest, React Testing Library
+  Pengujian Backend    Node.js Test Runner
+  Pengujian API        Postman
 
-   # Uji frontend (Vitest + React Testing Library), lint, dan build
-   npm --prefix client test -- --run
-   npm --prefix client run lint
-   npm --prefix client run build
-   ```
+------------------------------------------------------------------------
 
----
+## Struktur Repository
 
-## 7. Struktur Folder
-
-```text
-care_log/
-├── doc/                      (PRD, DESIGN-CareLog, figma/, research/, BACKLOG.md, ASSUMPTIONS.md, PROGRESS.md)
-├── server/
-│   ├── src/
-│   │   ├── config/           (env.js)
-│   │   ├── db/               (pool.js)
-│   │   ├── middleware/       (verifyToken.js, errorHandler.js)
-│   │   ├── utils/            (validasi.js, umur.js)
-│   │   ├── controllers/      (auth, warga, pemeriksaan, dashboard, logbook)
-│   │   ├── routes/           (auth, warga, pemeriksaan, dashboard, logbook)
-│   │   └── index.js
-│   ├── db/                   (schema.sql, migrate.js, migrateEmail.js, migrations/, seed.js)
-│   ├── requests.http
-│   ├── .env.example
-│   └── package.json
+``` text
+CareLog/
 ├── client/
 │   ├── src/
 │   │   ├── app/
 │   │   ├── services/
-│   │   ├── features/{auth,warga,pemeriksaan,dashboard,logbook}/
-│   │   ├── components/{ui,layout,warga,pemeriksaan}/
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   ├── warga/
+│   │   │   ├── pemeriksaan/
+│   │   │   ├── dashboard/
+│   │   │   └── logbook/
+│   │   ├── components/
 │   │   ├── layouts/
 │   │   ├── pages/
 │   │   ├── router/
@@ -138,151 +104,226 @@ care_log/
 │   │   ├── index.css
 │   │   └── main.jsx
 │   ├── .env.example
-│   ├── tailwind.config.js
-│   ├── vite.config.js
+│   ├── package.json
+│   └── vite.config.js
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── db/
+│   │   ├── middleware/
+│   │   ├── utils/
+│   │   ├── controllers/
+│   │   ├── routes/
+│   │   └── index.js
+│   ├── db/
+│   │   ├── schema.sql
+│   │   ├── migrations/
+│   │   ├── migrate.js
+│   │   ├── migrateEmail.js
+│   │   └── seed.js
+│   ├── .env.example
+│   ├── requests.http
 │   └── package.json
 ├── .gitignore
 └── README.md
 ```
 
----
+------------------------------------------------------------------------
 
-## 8. Konfigurasi Environment Variable
+## Persyaratan Sistem
 
-Jangan pernah meng-commit file `.env` ke Git. Gunakan `.env.example` sebagai acuan:
+-   Node.js versi 20 atau lebih baru.
+-   npm versi 10 atau lebih baru.
+-   PostgreSQL versi 15 atau lebih baru.
+-   Git.
 
-**`client/.env.example`**
-```env
+## Instalasi dan Konfigurasi
+
+### 1. Clone Repository
+
+``` bash
+git clone <URL_REPOSITORY>
+cd CareLog
+```
+
+Ganti `<URL_REPOSITORY>` dengan URL repository CareLog.
+
+### 2. Instal Dependensi
+
+``` bash
+cd client
+npm install
+cd ../server
+npm install
+```
+
+### 3. Konfigurasi Environment
+
+Salin `client/.env.example` menjadi `client/.env`, lalu isi:
+
+``` env
 VITE_API_URL=http://localhost:5000/api
 ```
-> Jangan menaruh secret backend di variabel berawalan `VITE_` karena nilainya terbaca oleh browser.
 
-**`server/.env.example`**
-```env
+Salin `server/.env.example` menjadi `server/.env`, lalu sesuaikan
+konfigurasi:
+
+``` env
 PORT=5000
 CLIENT_ORIGIN=http://localhost:5173
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/carelog
+DATABASE_URL=postgresql://postgres:password@localhost:5432/carelog
 JWT_ACCESS_SECRET=ganti-dengan-secret-access-token
 JWT_REFRESH_SECRET=ganti-dengan-secret-refresh-token
 KADER_REGISTRATION_CODE=isi-kode-registrasi-posyandu
 NODE_ENV=development
 ```
-> Backend juga mendukung variabel terpisah `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, dan `JWT_SECRET`. Pada `NODE_ENV=production`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, dan `KADER_REGISTRATION_CODE` wajib dikonfigurasi.
 
----
+Sesuaikan kredensial database, secret JWT, dan kode registrasi dengan
+lingkungan masing-masing. Jangan mengunggah file `.env` ke repository.
+Jangan menaruh secret backend pada variabel berawalan `VITE_` karena
+dapat terbaca oleh browser.
 
-## 9. Endpoint API (Prefix `/api`)
+### 4. Persiapan Database
 
-Seluruh endpoint privat dilindungi middleware `verifyToken` melalui HTTP-only cookie (`accessToken`).
+Pastikan PostgreSQL aktif. Jalankan perintah berikut dari folder
+`server`:
 
-| Method | Endpoint | Auth | Fungsi |
-|---|---|---|---|
-| `GET` | `/api/health` | Publik | Cek status server |
-| `POST` | `/api/auth/register` | Publik (`KADER_REGISTRATION_CODE`) | Registrasi mandiri akun kader (`role` ditetapkan backend `kader`), set HTTP-only cookie |
-| `POST` | `/api/auth/login` | Publik | Verifikasi email + kata sandi kader (`bcrypt`), set cookie HTTP-only (`accessToken` + `refreshToken`) |
-| `POST` | `/api/auth/me` | `verifyToken` | Ambil profil kader aktif dari cookie |
-| `POST` | `/api/auth/refresh` | Cookie `refreshToken` | Terbitkan ulang cookie `accessToken` |
-| `POST` | `/api/auth/logout` | Cookie | Hapus cookie sesi |
-| `GET` | `/api/warga?q=&kategori=&page=&limit=` | `verifyToken` | Cari warga berdasarkan prefix NIK atau nama (`ILIKE`), terpaginasi |
-| `GET` | `/api/warga/:id` | `verifyToken` | Profil warga, umur otomatis, pemeriksaan terakhir, & status bulan ini |
-| `POST` | `/api/warga` | `verifyToken` | Registrasi warga baru (`409` bila NIK sudah ada) |
-| `GET` | `/api/warga/:id/pemeriksaan` | `verifyToken` | Riwayat pemeriksaan warga urut terbaru dulu |
-| `POST` | `/api/pemeriksaan` | `verifyToken` | Simpan pemeriksaan bulanan (`409` bila bulan sama sudah ada, `422` bila di luar rentang/kolom kategori lain) |
-| `PUT` | `/api/pemeriksaan/:id` | `verifyToken` | Perbarui data pemeriksaan |
-| `GET` | `/api/dashboard/ringkasan?bulan=&tahun=` | `verifyToken` | Total warga terdaftar, sudah/belum diperiksa, & rincian per 4 kategori |
-| `GET` | `/api/logbook?bulan=&tahun=&kategori=` | `verifyToken` | Daftar warga sudah diperiksa + daftar warga belum hadir |
-| `GET` | `/api/logbook/tahunan?tahun=&kategori=` | `verifyToken` | Rekap jumlah pemeriksaan per bulan dalam 1 tahun kalender |
-
----
-
-## 10. Cara Penggunaan dan Contoh Request/Response
-
-### Login Kader
-Request:
-```http
-POST http://localhost:5000/api/auth/login
-Content-Type: application/json
-
-{
-  "email": "siti.aminah@posyandu.id",
-  "password": "SandiKuat2026!"
-}
+``` bash
+npm run db:migrate
+npm run db:migrate:email
+npm run db:seed
 ```
 
-Response (`200 OK`, disertai `Set-Cookie` HTTP-only `accessToken` dan `refreshToken`):
-```json
-{
-  "message": "Berhasil masuk.",
-  "user": {
-    "id": 2,
-    "username": "siti.aminah_ab12cd",
-    "email": "siti.aminah@posyandu.id",
-    "nama": "Siti Aminah",
-    "role": "kader",
-    "posyandu": "Posyandu RW 03 Kel. Made"
-  }
-}
+Perintah tersebut menyiapkan skema database, menjalankan migrasi kolom
+email apabila diperlukan, dan memasukkan data awal untuk kebutuhan
+pengujian atau demonstrasi. Jika database telah berisi data, periksa
+kondisinya sebelum menjalankan seed.
+
+### 5. Jalankan Backend
+
+Pada terminal pertama:
+
+``` bash
+cd server
+npm run dev
 ```
 
-### Simpan Pemeriksaan Baru
-Request:
-```http
-POST http://localhost:5000/api/pemeriksaan
-Content-Type: application/json
+Backend berjalan pada `http://localhost:5000`. Status server dapat
+diperiksa melalui `http://localhost:5000/api/health`.
 
-{
-  "warga_id": 7,
-  "periode_bulan": 12,
-  "periode_tahun": 2026,
-  "tanggal_periksa": "2026-12-04",
-  "bb": 12.6,
-  "tb": 92.5,
-  "lingkar_kepala": 48.2,
-  "lila": 16.4,
-  "imunisasi_diberikan": true,
-  "jenis_imunisasi": "DPT Lanjutan"
-}
+### 6. Jalankan Frontend
+
+Pada terminal kedua:
+
+``` bash
+cd client
+npm run dev
 ```
 
-Response (`201 Created`):
-```json
-{
-  "message": "Data pemeriksaan berhasil disimpan.",
-  "data": {
-    "id": 172,
-    "warga_id": 7,
-    "periode_bulan": 12,
-    "periode_tahun": 2026,
-    "tanggal_periksa": "2026-12-04",
-    "bb": 12.6,
-    "tb": 92.5,
-    "lingkar_kepala": 48.2,
-    "lila": 16.4,
-    "lingkar_pinggang": null,
-    "sistolik": null,
-    "diastolik": null,
-    "imunisasi_diberikan": true,
-    "jenis_imunisasi": "DPT Lanjutan",
-    "catatan": null,
-    "kader_id": 1
-  },
-  "warnings": []
-}
+Frontend berjalan pada `http://localhost:5173`. Buka alamat tersebut
+melalui browser.
+
+------------------------------------------------------------------------
+
+## Registrasi dan Login Kader
+
+Buat akun melalui halaman registrasi dengan mengisi email, kata sandi,
+informasi Posyandu, dan kode registrasi yang telah dikonfigurasi melalui
+`KADER_REGISTRATION_CODE` pada backend. Setelah registrasi berhasil,
+pengguna dapat login menggunakan email dan kata sandi.
+
+Kode registrasi hanya boleh diberikan kepada pihak yang berwenang.
+
+------------------------------------------------------------------------
+
+## Endpoint API
+
+Seluruh endpoint menggunakan prefix `/api`. Endpoint privat dilindungi
+middleware `verifyToken` dan menggunakan HTTP-only cookie.
+
+  Method   Endpoint                       Fungsi
+  -------- ------------------------------ ----------------------------------------------
+  GET      `/api/health`                  Memeriksa status backend
+  POST     `/api/auth/register`           Registrasi akun kader
+  POST     `/api/auth/login`              Login kader
+  POST     `/api/auth/me`                 Memeriksa sesi dan mengambil profil pengguna
+  POST     `/api/auth/refresh`            Memperbarui access token
+  POST     `/api/auth/logout`             Mengakhiri sesi
+  GET      `/api/warga`                   Mengambil, mencari, dan memfilter warga
+  GET      `/api/warga/:id`               Mengambil detail profil warga
+  POST     `/api/warga`                   Menambahkan data warga
+  GET      `/api/warga/:id/pemeriksaan`   Mengambil riwayat pemeriksaan
+  POST     `/api/pemeriksaan`             Menambahkan pemeriksaan
+  PUT      `/api/pemeriksaan/:id`         Memperbarui pemeriksaan
+  GET      `/api/dashboard/ringkasan`     Mengambil ringkasan dashboard
+  GET      `/api/logbook`                 Mengambil logbook bulanan
+  GET      `/api/logbook/tahunan`         Mengambil rekap logbook tahunan
+
+Parameter yang tersedia: - `/api/warga`: `q`, `kategori`, `page`,
+`limit`. - `/api/dashboard/ringkasan`: `bulan`, `tahun`. -
+`/api/logbook`: `bulan`, `tahun`, `kategori`. - `/api/logbook/tahunan`:
+`tahun`, `kategori`.
+
+Kategori warga: `bayi_balita`, `remaja`, `usia_produktif`, dan `lansia`.
+
+------------------------------------------------------------------------
+
+## Pengujian
+
+Pengujian otomatis yang telah dijalankan:
+
+  Pengujian                   Hasil
+  ---------------- ----------------
+  Backend            11/11 berhasil
+  Frontend           71/71 berhasil
+  Build frontend           Berhasil
+
+Jalankan pengujian dengan perintah berikut dari root repository:
+
+``` bash
+npm --prefix server test
+npm --prefix client test -- --run
+npm --prefix client run lint
+npm --prefix client run build
 ```
 
-### Contoh Error Validasi (`422 Unprocessable Entity`)
-```json
-{
-  "message": "Data pemeriksaan belum valid. Periksa kembali isian Anda.",
-  "errors": {
-    "bb": "Berat Badan harus berada pada rentang wajar 2–25 kg."
-  }
-}
-```
+Pengujian API manual dilakukan menggunakan Postman melalui collection
+**CareLog API Testing**, yang mencakup Authentication, Data Warga,
+Pemeriksaan, Dashboard, dan Logbook. Skenario mencakup request berhasil,
+validasi input, data duplikat, parameter tidak valid, serta akses tanpa
+autentikasi.
 
----
+------------------------------------------------------------------------
 
-## 11. Kontributor
+## Keamanan
 
-- **Octavia** — Peserta Studi Independen Web UI/UX Development (Celerates). Peran: perancangan UI/UX, frontend, backend, dan database aplikasi.
-- **Najwa Afina** — Peserta Studi Independen Data Analyst & Business Intelligence (Celerates). Peran: analisis data, ETL, dan dashboard untuk konteks pemantauan Posyandu *(dalam pengerjaan)*.
+-   Jangan mengunggah file `.env` ke repository.
+-   Gunakan secret JWT yang kuat dan berbeda untuk access token dan
+    refresh token.
+-   Lindungi kode registrasi Posyandu.
+-   Password disimpan dalam bentuk hash.
+-   Endpoint privat memerlukan autentikasi.
+-   Untuk lingkungan produksi, gunakan HTTPS dan konfigurasi cookie
+    serta CORS sesuai domain aplikasi.
+
+------------------------------------------------------------------------
+
+## Kontributor
+
+-   **Octavia** --- Pengembangan CareLog, meliputi perancangan UI/UX,
+    frontend, backend, dan database.
+
+------------------------------------------------------------------------
+
+## Status Proyek
+
+Implementasi fitur utama CareLog untuk Kader Posyandu, integrasi
+frontend dan backend, pengujian otomatis, serta build frontend telah
+diselesaikan.
+
+Repository ini berisi source code aplikasi pada folder `client` dan
+`server`, file `.gitignore`, serta README sebagai panduan instalasi dan
+penggunaan.
+
+Panduan ini menjelaskan cara menjalankan aplikasi pada lingkungan lokal.
+Status deployment online mengikuti kondisi hosting yang digunakan.
